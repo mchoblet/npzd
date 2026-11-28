@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>NPZD simulator</title>
+<meta name="description" content="An NPZD model you can change: nitrogen in four boxes of sea water over two years, with the parameters of the ULiège ecosystem modelling course.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='7' height='7' rx='1.5' fill='%231f6cb0'/%3E%3Crect x='9' width='7' height='7' rx='1.5' fill='%234d8b50'/%3E%3Crect x='9' y='9' width='7' height='7' rx='1.5' fill='%23e3a165'/%3E%3Crect y='9' width='7' height='7' rx='1.5' fill='%23813c0b'/%3E%3C/svg%3E">
+<style>
+/* VOICE work: a teaching tool for colleagues, calm and exact
+   IDEA the course flowchart of boxes and numbered arrows, alive: arrow width is the day's flow, box fill is the stock
+   PICTURE the NPZD flowchart above a two-year trace of the four stocks, both driven by one day cursor
+   COLOUR white ground, near-black ink, deck navy for controls; the four box colours carry all the data
+   TYPE system sans (the page must work offline), 750 for titles, tabular figures for numbers
+   LAYOUT laptop: flowchart and chart left (sticky), questions and controls right; phone: title, flowchart, sticky chart, questions, controls */
+:root{--bg:#ffffff;--ink:#16202a;--ink2:#55606c;--rule:#dce2e8;--panel:#f3f5f8;--acc:#101d56;--acc2:#e6eaf6;--accink:#ffffff;--arrow:#8a939d;--n:#1f6cb0;--p:#4d8b50;--z:#e3a165;--d:#813c0b;--warn:#b3261e;color-scheme:light}
+@media (prefers-color-scheme:dark){svg .bx .fill{fill-opacity:.42}:root{--bg:#121619;--ink:#e6ebf0;--ink2:#9aa5b1;--rule:#2b333c;--panel:#1a2027;--acc:#a9bcff;--acc2:#1f2742;--accink:#0d1330;--arrow:#7c8792;--n:#347ec4;--p:#5f9e61;--z:#d27908;--d:#975124;--warn:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:16px 0}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;font-weight:750}
+.lede{margin:0;color:var(--ink2);max-width:72ch}
+@media (max-width:599px){.lede .wide{display:none}}
+h2{font-size:20px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:17px;line-height:1.3;margin:0 0 2px}
+.sub{margin:0 0 12px;color:var(--ink2)}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-block:0 32px}
+.left,.right{display:contents}
+header{order:0}#diagramBox{order:1}#chartBox{order:2}#chips{order:3}#cards{order:4}#controls{order:5}#cards2{order:6}#formulas{order:7}#phase{order:8}#more{order:9}#table{order:10}#about{order:11}
+.fig{position:relative}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+#dg{height:clamp(312px,86vw,360px)}
+#ch{height:165px;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+@media (min-width:600px) and (max-width:959px){#dg{max-width:640px;margin-inline:auto;height:360px}#ch{height:220px}}
+#pp{height:280px;max-width:460px}
+#chartBox{position:sticky;top:0;z-index:4;background:var(--bg);padding-block:4px 6px;border-bottom:1px solid var(--rule)}
+#cards{margin-top:8px}
+@media (min-width:960px){
+.app{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+.left,.right{display:block}
+.left{position:sticky;top:0;padding-top:10px}
+.right>*+*{margin-top:22px}
+#cards{margin-top:18px}
+#dg{height:clamp(270px,39vh,420px)}
+#ch{height:clamp(190px,30vh,330px)}
+#chartBox{position:static;border-bottom:0;padding:0;margin-top:4px}
+.daybar{margin-top:6px}
+}
+svg text{font:13px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+svg .bl{font-size:20px;font-weight:750}
+svg .bn,svg .an,svg .tk{fill:var(--ink2)}
+svg .bv{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+svg .bx text{stroke:none}
+svg .av{font-weight:700;font-variant-numeric:tabular-nums}
+svg .on .an{fill:var(--acc)}
+svg .on .av{fill:var(--acc)}
+.ar{cursor:pointer;outline:none}
+.grid{stroke:var(--rule);stroke-width:1}
+.ln{fill:none;stroke-width:2;stroke-linejoin:round}
+.lp{stroke-width:3}
+.gh{stroke-width:1.5;opacity:.38}
+.tot{fill:none;stroke:var(--ink);stroke-width:1.25;stroke-dasharray:6 4}
+.par{fill:var(--ink2);opacity:.28}
+.cur{stroke:var(--acc);stroke-width:1.5}
+.dot{stroke:var(--bg);stroke-width:2}
+.sw{stroke-width:3;stroke-linecap:round}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--rule);background:var(--panel);font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--ink2)}
+.btn.run{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.btn.run[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc2)}
+.daybar{display:flex;align-items:center;gap:12px}
+.daybar input{flex:1}
+#play{width:48px;padding:0;display:grid;place-items:center;flex:none}
+#dayLabel{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right;min-width:8.6em}
+.unitnote{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+.self{margin:6px 0 4px;min-height:2.9em;padding:8px 10px;border-radius:8px;background:var(--acc2);font-size:15px}
+@media (max-width:959px){.self{display:none}.tapped .self{display:block}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding-block:4px 2px}
+.chip{min-height:40px;padding:4px 12px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer}
+.chip i{width:16px;height:4px;border-radius:2px;display:inline-block}
+.chip[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+.chip:disabled{opacity:.45;cursor:default;text-decoration:none}
+.summary{margin:4px 0 0;font-size:15px;line-height:1.4}
+@media (max-width:959px){.summary{font-size:14px;line-height:1.35}.summary .gtxt{display:none}}
+.gtxt{color:var(--ink2)}
+.warn{color:var(--warn);font-weight:600}
+svg text.warn{fill:var(--warn);font-size:15px;font-weight:700}
+.card{border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.card+.card{margin-top:10px}
+.tag{font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap}
+#cards2 h2{margin-bottom:10px}
+.card p{margin:2px 0 10px}
+.runs{display:flex;flex-wrap:wrap;gap:8px}
+.ans{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
+.ans p{margin:0}
+.ans p+p{margin-top:8px}
+.field{margin-block:10px 14px}
+.flabel{display:block;font-weight:600;margin-bottom:6px}
+.seg{display:flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{flex:1 1 0;min-height:44px;padding:6px 8px;border:0;background:none;cursor:pointer;font-weight:600;color:var(--ink2)}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+.sl{padding-block:4px}
+.sl label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;align-items:baseline;font-weight:600}
+.sl output{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
+.sym{font-weight:400;color:var(--ink2);font-style:italic}
+.trk{position:relative}
+.tick{position:absolute;bottom:3px;left:calc(13px + (100% - 26px) * var(--x));width:2px;height:9px;margin-left:-1px;background:var(--ink2);pointer-events:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--acc);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--acc)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--rule)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--acc);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--acc)}
+input[type=range]:disabled{opacity:.35;cursor:not-allowed}
+.hint{margin:0 0 4px;font-size:14px;color:var(--ink2)}
+.resetrow{margin-top:8px}
+.btn.fix{min-height:36px;padding:4px 12px;margin-top:4px;font-size:14px}
+details{border-top:1px solid var(--rule);padding-top:4px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:18px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(-45deg);margin:0 14px 0 4px;transition:transform .15s}
+details[open]>summary::before{transform:rotate(45deg)}
+.fr{padding:7px 10px;border-radius:8px;margin:2px 0}
+.fr.on{background:var(--acc2)}
+.fh{font-weight:600}
+.fnums{font-variant-numeric:tabular-nums;color:var(--ink2);overflow-wrap:anywhere}
+.fnote{font-size:14px;color:var(--ink2)}
+.bal{margin:10px 0 0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+.bal li{padding:3px 10px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:14px}
+th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.about p{margin:0 0 10px;max-width:72ch}
+footer{padding-block:12px 28px;color:var(--ink2);font-size:14px;border-top:1px solid var(--rule)}
+@media (prefers-reduced-motion:reduce){summary::before{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main class="app">
+<div class="left">
+<section id="diagramBox" aria-label="Flowchart of the model on the chosen day">
+<div class="fig" id="dg"><svg id="dgs" role="img" aria-label="NPZD flowchart: boxes filled by their stock, arrows as wide as their flow"></svg></div>
+<p class="unitnote">Stocks in mmol N m⁻³, flows in mmol N m⁻³ d⁻¹. Tap an arrow for its formula.</p>
+<div id="selF" class="self" aria-live="polite"></div>
+<div class="daybar">
+<button id="play" class="btn" type="button" aria-label="Play the two years"></button>
+<input id="day" type="range" min="0" max="730" step="1" aria-label="Day of the run">
+<output id="dayLabel" for="day"></output>
+</div>
+</section>
+<section id="chartBox" aria-label="Time series">
+<div class="fig" id="ch"><svg id="chs" role="img" aria-label="Stocks of N, P, Z and D over two years"></svg></div>
+<p id="summary" class="summary" aria-live="polite"></p>
+</section>
+<div class="chips" id="chips" role="group" aria-label="Lines to show"></div>
+</div>
+<div class="right">
+<header>
+<h1>An NPZD model in one box of sea water</h1>
+<p class="lede">Nitrogen moves between dissolved inorganic nitrogen (DIN: mainly nitrate and ammonium), phytoplankton, zooplankton and detritus. <span class="wide">Arrow widths show the flows on the chosen day, and every change reruns two years of the model. </span>Questions to try are below the chart.</p>
+</header>
+<section id="cards" aria-labelledby="cards-h">
+<h2 id="cards-h">Predict, then run</h2>
+<p class="sub">Each question starts from the reference run, which uses the parameters of the ULiège course model. Make a guess, then press the button. The faint lines show the run you compare with.</p>
+<article class="card">
+<h3>Remove the detritus box <span class="tag">talk question 1</span></h3>
+<p>Light still follows the seasons. In the NPZ model, faeces and dead zooplankton return to DIN at once. What does phytoplankton (P) do over a year?</p>
+<div class="runs"><button class="btn run" type="button" data-set='{"npzd":false}'>Run NPZ</button></div>
+<div class="ans" hidden><p>P stays between 11.1 and 13.6 mmol N m⁻³ in year 2, with a small summer bump. Zooplankton level off near 1.4: their grazing is saturated (it no longer grows with P), and quadratic mortality caps them below 1.5. They eat only about a tenth of P per day, so phytoplankton take up DIN until little is left and hold about four fifths of the nitrogen.</p><p>With the detritus box, grazers eat about a quarter of P per day and keep it between 0.4 and 4.3. Nitrogen waits in detritus (a fifth of the total on average) before it returns, and the seasonal light shows in P.</p></div>
+</article>
+<article class="card">
+<h3>Zooplankton die at a fixed rate <span class="tag">talk question 2</span></h3>
+<p>Zooplankton now die at 0.33 d⁻¹ however many there are: m·Z instead of m·Z². In the reference run, mortality divided by the zooplankton stock also averages 0.33 d⁻¹. What does the year look like?</p>
+<div class="runs"><button class="btn run" type="button" data-set='{"quad":false}' data-open="phase">Run m·Z</button></div>
+<div class="ans" hidden><p>P and Z boom and bust every 81 to 85 days. At each peak P holds almost all the nitrogen (15.8 mmol N m⁻³); between peaks P falls below 0.001 and Z to 2×10⁻⁶. With m·Z², a crowded zooplankton stock dies faster, and that damps the cycle. The quadratic term is a closure, like the whitecapping term S<sub>ds</sub> in a wave model: it stands for the predators the model leaves out, and its form is chosen and then tuned.</p><p>The P–Z phase plane below shows the cycles as loops. They stay the same at dt = 0.01 d (under “Light, time step and other parameters”), so they come from the equations and not from the solver.</p></div>
+</article>
+<article class="card">
+<h3>Change grazing by 10 %</h3>
+<p>The maximum grazing rate g<sub>max</sub> is 1.0 d⁻¹ in the reference run. Does the spring bloom move if it is 10 % lower or higher?</p>
+<div class="runs"><button class="btn run" type="button" data-set='{"g":0.9}'>g<sub>max</sub> = 0.9 d⁻¹</button><button class="btn run" type="button" data-set='{"g":1.1}'>1.1 d⁻¹</button></div>
+<div class="ans" hidden><p>At 0.9 d⁻¹ the bloom peaks on 16 March at 7.6 mmol N m⁻³ (reference run: 11 June, 4.3). At 1.1 d⁻¹ there is no bloom: P stays between 0.29 and 0.71. From January to April, uptake and grazing each remove 0.2 to 0.3 of P per day and differ by only 0.01 d⁻¹, so a 10 % change in one rate moves or removes the bloom.</p><p>In a 3-D model, vertical mixing shifts the bloom too. A bloom date alone cannot tell a wrong biological rate from wrong physics.</p></div>
+</article>
+</section>
+<section id="controls" aria-labelledby="controls-h">
+<h2 id="controls-h">Change the rates and rules</h2>
+<div id="segs1"></div>
+<div id="sliders1"></div>
+<div class="resetrow"><button id="reset" class="btn" type="button">Back to the reference run</button></div>
+</section>
+<section id="cards2" aria-labelledby="cards2-h">
+<h2 id="cards2-h">More questions</h2>
+<article class="card">
+<h3>Recycle detritus faster or slower</h3>
+<p>Detritus returns to DIN at the mineralisation rate r (reference run: 0.1 d⁻¹). Which rate gives back the NPZ result?</p>
+<div class="runs"><button class="btn run" type="button" data-set='{"r":0.05}' data-ghost="prev">0.05 d⁻¹</button><button class="btn run" type="button" data-set='{"r":0.1}' data-ghost="prev">0.1</button><button class="btn run" type="button" data-set='{"r":0.3}' data-ghost="prev">0.3</button><button class="btn run" type="button" data-set='{"r":1}' data-ghost="prev">1</button></div>
+<div class="ans" hidden><p>At 1 d⁻¹ detritus is recycled within about a day and holds only 1.1 mmol N m⁻³. P stays between 8.5 and 12.4 all year, close to NPZ (11.1 to 13.6). At 0.05 d⁻¹ DIN stays above 8 and P below 1.2. The seasonal bloom needs a rate in between: P peaks at 4.3 on 11 June with 0.1 d⁻¹ and at 9.9 on 11 May with 0.3 d⁻¹.</p></div>
+</article>
+<article class="card">
+<h3>Combine light and nutrient limitation differently</h3>
+<p>f<sub>I</sub> and f<sub>N</sub> are the light and DIN limitations, each between 0 and 1. Growth now uses only the scarcer resource, min(f<sub>I</sub>, f<sub>N</sub>) (Liebig’s law of the minimum), instead of the product f<sub>I</sub>·f<sub>N</sub>. Does the bloom move?</p>
+<div class="runs"><button class="btn run" type="button" data-set='{"law":"min"}'>Run with the minimum</button></div>
+<div class="ans" hidden><p>Yes. The bloom peaks on 7 March at 6.4 mmol N m⁻³ instead of 11 June at 4.3. In winter DIN is plentiful (f<sub>N</sub> ≈ 0.8) and light limits growth, so the minimum is f<sub>I</sub>, about 20 % more than the product. In the reference run growth beats grazing by only 0.01 d⁻¹ in spring; with the minimum the margin reaches 0.1 d⁻¹, and the bloom starts three months earlier. Both rules appear in published models (Soetaert &amp; Herman 2009, section 2.5.4).</p></div>
+</article>
+<article class="card">
+<h3>Double the nitrogen</h3>
+<p>Total nitrogen goes from 15.8 to 31.6 mmol N m⁻³. What happens to the spring bloom?</p>
+<div class="runs"><button class="btn run" type="button" data-set='{"totN":31.6}'>Run with 31.6</button></div>
+<div class="ans" hidden><p>The bloom disappears: P stays between 16.5 and 17.7 all year. Zooplankton stay near 1.4, because with quadratic mortality they can never exceed 1.5 mmol N m⁻³, where their best growth, (1 − p<sub>f</sub>)·g<sub>max</sub> − e = 0.6 d⁻¹, equals the death rate 0.4·Z. So the grazers cannot follow the extra phytoplankton. The switch is sharp: with 24 mmol N m⁻³ there is still a bloom, with 26 there is none.</p></div>
+</article>
+<article class="card">
+<h3>Switch off the seasons</h3>
+<p>Light is now constant at its yearly mean, 540 µmol photons m⁻² s⁻¹. Do NPZ and NPZD still differ?</p>
+<div class="runs"><button class="btn run" type="button" data-set='{"light":"const"}' data-ghost='{"light":"const","npzd":false}'>Run both with constant light</button></div>
+<div class="ans" hidden><p>Yes. Both settle within the first year: P stays at 13.5 mmol N m⁻³ in NPZ (faint line) and at 1.0 in NPZD. The boxes alone set this difference; with seasonal light, P in NPZD then swings between 0.4 and 4.3.</p></div>
+</article>
+<article class="card">
+<h3>Take a long time step</h3>
+<p>The m·Z run again, with RK4 and a time step of 1 day instead of 0.05 d. Total nitrogen is conserved to round-off. Is the run right?</p>
+<div class="runs"><button class="btn run" type="button" data-set='{"quad":false,"dt":1}' data-ghost='{"quad":false}'>Run with dt = 1 d</button></div>
+<div class="ans" hidden><p>No. The booms now come every 61 to 70 days instead of every 81 to 85 (faint lines), and the page warns from 28 January. Total N still stays at 15.8: each step moves nitrogen between boxes without creating or losing any, whatever the time step. A conserved total cannot tell you whether the time step is short enough.</p></div>
+</article>
+</section>
+<details id="formulas">
+<summary>Flows and balances on the chosen day</summary>
+<p class="sub">Uptake and grazing are a maximum rate × the box that takes up or eats × a limitation between 0 and 1. The other flows are a rate × a stock (faeces: a share of grazing). All flows in mmol N m⁻³ d⁻¹.</p>
+<div id="flist"></div>
+<ul id="blist" class="bal"></ul>
+</details>
+<details id="phase">
+<summary>P–Z phase plane</summary>
+<div class="fig" id="pp"><svg id="pps" role="img" aria-label="Zooplankton against phytoplankton"></svg></div>
+<p class="sub">Year 2 in dark, year 1 faint, the previous run dashed (scaled to the current run); the dot is the chosen day. With seasonal light a settled run draws one loop per year. Several loops per year mean that the plankton cycle on their own, faster than the light changes.</p>
+</details>
+<details id="more">
+<summary>Light, time step and other parameters</summary>
+<div id="segs2"></div>
+<p class="hint">The reference run uses RK4 with dt = 0.05 d. <span id="cflnote"></span></p>
+<div id="sliders2"></div>
+</details>
+<details id="table">
+<summary>Year 2 by month</summary>
+<p class="sub">Values on the 15th of each month, mmol N m⁻³.</p>
+<div class="scroll"><table id="mtab"></table></div>
+</details>
+<details id="about" class="about">
+<summary>About this model</summary>
+<p>One well-mixed box of sea water with no depth: no mixed layer, no sinking, no temperature. Light is the only forcing, PAR = 540 + 440 sin(2πt/365 − 1.4) µmol photons m⁻² s⁻¹, highest on 22 June (PAR is photosynthetically available radiation). Each run starts on 1 January with P = 0.5, Z = 0.3, D = 0 and N = total − 0.8 mmol N m⁻³, and covers two years with fourth-order Runge–Kutta (RK4) and dt = 0.05 d. Year 1 is spin-up from this start; the summary under the chart and the monthly table use year 2.</p>
+<p>Equations and parameters come from the NPZD exercise of the course Introduction to Marine Ecosystem Modelling (University of Liège, 2025), after Soetaert &amp; Herman (2009), A Practical Guide to Ecological Modelling, section 2.9.1.</p>
+<p>Made by Mathurin Choblet (Hereon) for a talk on 30 November 2026. Source and tests: <a href="https://github.com/mchoblet/npzd">github.com/mchoblet/npzd</a>.</p>
+</details>
+</div>
+</main>
+<footer>Mathurin Choblet, Hereon, November 2026. The model runs in your browser; nothing is sent anywhere.</footer>
+</div>
+<script>
+// MODEL START
+var NPZD = (function () {
+  'use strict';
+  // Course parameters: NPZDModel_Full.Rmd (ULiege 2025), after Soetaert & Herman (2009), section 2.9.1.
+  var DEFAULTS = Object.freeze({
+    mu: 0.5,    // maximum uptake rate [d-1]
+    kI: 140,    // half-saturation for light [uEinst m-2 s-1]
+    kN: 3.0,    // half-saturation for DIN [mmol N m-3]
+    g: 1.0,     // maximum grazing rate [d-1]
+    kP: 1.0,    // half-saturation for grazing [mmol N m-3]
+    pf: 0.3,    // faeces fraction of grazing [-]
+    ex: 0.1,    // excretion rate [d-1]
+    mq: 0.4,    // mortality for the quadratic closure m Z^2 [(mmol N m-3)-1 d-1]
+    ml: 0.33,   // mortality for the linear closure m Z [d-1]
+    r: 0.1,     // mineralisation rate [d-1]
+    totN: 15.8, // total nitrogen [mmol N m-3]; start: N = totN - 0.8, P = 0.5, Z = 0.3, D = 0
+    npzd: true, quad: true, law: 'prod', light: 'season', dt: 0.05, method: 'rk4'
+  });
+  var P0 = 0.5, Z0 = 0.3, D0 = 0, DAYS = 730;
+
+  function par(t, p) { return p.light === 'const' ? 540 : 540 + 440 * Math.sin(2 * Math.PI * t / 365 - 1.4); }
+
+  // All flows in mmol N m-3 d-1. NPZ: faeces and mortality return to N at once (shown as mineralisation).
+  function flows(N, P, Z, D, t, p) {
+    var I = par(t, p), fI = I / (I + p.kI), fN = N / (N + p.kN);
+    var lim = p.law === 'min' ? Math.min(fI, fN) : fI * fN;
+    var gr = p.g * P / (P + p.kP) * Z, m = p.quad ? p.mq : p.ml;
+    var f = { I: I, fI: fI, fN: fN, lim: lim, m: m, up: p.mu * lim * P, gr: gr, fa: p.pf * gr, ex: p.ex * Z,
+      mo: p.quad ? m * Z * Z : m * Z };
+    f.mi = p.npzd ? p.r * D : f.fa + f.mo;
+    return f;
+  }
+  function balances(f, p) {
+    return [f.ex + f.mi - f.up, f.up - f.gr, f.gr - f.fa - f.ex - f.mo, p.npzd ? f.fa + f.mo - f.mi : 0];
+  }
+  function deriv(y, t, p, k) {
+    var N = y[0], P = y[1], Z = y[2], D = y[3];
+    var I = p.light === 'const' ? 540 : 540 + 440 * Math.sin(2 * Math.PI * t / 365 - 1.4);
+    var fI = I / (I + p.kI), fN = N / (N + p.kN);
+    var up = p.mu * (p.law === 'min' ? Math.min(fI, fN) : fI * fN) * P;
+    var gr = p.g * P / (P + p.kP) * Z, fa = p.pf * gr, ex = p.ex * Z;
+    var mo = p.quad ? p.mq * Z * Z : p.ml * Z;
+    var mi = p.npzd ? p.r * D : fa + mo;
+    k[0] = ex + mi - up;
+    k[1] = up - gr;
+    k[2] = (1 - p.pf) * gr - ex - mo;
+    k[3] = p.npzd ? mo + fa - mi : 0;
+  }
+  // Largest self-damping rate (minus the diagonal of the Jacobian) [d-1] and its box. Explicit time stepping is
+  // reliable when dt is shorter than the fastest time scale 1/rate (rate * dt < 1), the box-model CFL condition.
+  // RK4's linear stability limit is 2.8, but accuracy goes first: Monod terms near zero steepen faster than a
+  // linear analysis sees, and oscillation periods drift (m*Z with dt = 1 d: 61-70 instead of 81-85 days).
+  function stiffness(y, t, p) {
+    var N = y[0], P = y[1], Z = y[2];
+    var I = par(t, p), fI = I / (I + p.kI), fN = N / (N + p.kN), dfN = p.kN / ((N + p.kN) * (N + p.kN));
+    var r = [p.mu * P * (p.law === 'min' ? (fN < fI ? dfN : 0) : fI * dfN),
+      p.g * Z * p.kP / ((P + p.kP) * (P + p.kP)) - p.mu * (p.law === 'min' ? Math.min(fI, fN) : fI * fN),
+      p.ex + (p.quad ? 2 * p.mq * Z : p.ml) - (1 - p.pf) * p.g * P / (P + p.kP),
+      p.npzd ? p.r : 0];
+    var b = 0;
+    for (var j = 1; j < 4; j++) if (r[j] > r[b]) b = j;
+    return [r[b], b];
+  }
+  // Two years from 1 January; returns one value per day (days 0..730) of N, P, Z, D.
+  function simulate(p) {
+    var dt = p.dt, per = Math.round(1 / dt), n = DAYS * per, j, i;
+    var R = { N: new Float64Array(DAYS + 1), P: new Float64Array(DAYS + 1), Z: new Float64Array(DAYS + 1),
+      D: new Float64Array(DAYS + 1), totN: p.totN, blowup: false };
+    var y = new Float64Array([p.totN - P0 - Z0 - D0, P0, Z0, D0]);
+    var k1 = new Float64Array(4), k2 = new Float64Array(4), k3 = new Float64Array(4), k4 = new Float64Array(4),
+      yt = new Float64Array(4);
+    var tot0 = y[0] + y[1] + y[2] + y[3], minV = Math.min(y[0], y[1], y[2], y[3]), drift = 0;
+    var lim = 1, cfl = { v: 0, box: 0, day: -1 };
+    function keep(d) { R.N[d] = y[0]; R.P[d] = y[1]; R.Z[d] = y[2]; R.D[d] = y[3]; }
+    keep(0);
+    for (i = 0; i < n; i++) {
+      var t = i * dt;
+      deriv(y, t, p, k1);
+      var st = stiffness(y, t, p);
+      if (st[0] * dt > cfl.v) { cfl.v = st[0] * dt; cfl.box = st[1]; if (cfl.day < 0 && cfl.v > lim) cfl.day = Math.floor(t); }
+      if (p.method === 'euler') {
+        for (j = 0; j < 4; j++) y[j] += dt * k1[j];
+      } else {
+        for (j = 0; j < 4; j++) yt[j] = y[j] + dt / 2 * k1[j];
+        deriv(yt, t + dt / 2, p, k2);
+        for (j = 0; j < 4; j++) yt[j] = y[j] + dt / 2 * k2[j];
+        deriv(yt, t + dt / 2, p, k3);
+        for (j = 0; j < 4; j++) yt[j] = y[j] + dt * k3[j];
+        deriv(yt, t + dt, p, k4);
+        for (j = 0; j < 4; j++) y[j] += dt / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]);
+      }
+      var tot = y[0] + y[1] + y[2] + y[3];
+      if (!(Math.abs(y[0]) < 1e6 && Math.abs(y[1]) < 1e6 && Math.abs(y[2]) < 1e6 && Math.abs(y[3]) < 1e6)) {
+        R.blowup = true;
+        for (var d = Math.floor(i / per) + 1; d <= DAYS; d++) { R.N[d] = R.P[d] = R.Z[d] = R.D[d] = NaN; }
+        break;
+      }
+      drift = Math.max(drift, Math.abs(tot - tot0));
+      minV = Math.min(minV, y[0], y[1], y[2], y[3]);
+      if ((i + 1) % per === 0) keep((i + 1) / per);
+    }
+    R.minV = minV; R.drift = drift; cfl.lim = lim; R.cfl = cfl;
+    return R;
+  }
+  // Year 2 (days 365..730): range of P and the day of the year of its maximum.
+  function summary(R) {
+    var pmin = Infinity, pmax = -Infinity, peak = 0;
+    for (var d = 365; d <= DAYS; d++) {
+      var v = R.P[d];
+      if (v < pmin) pmin = v;
+      if (v > pmax) { pmax = v; peak = d - 365; }
+    }
+    return { pmin: pmin, pmax: pmax, peak: peak, drift: R.drift, minV: R.minV, blowup: R.blowup, cfl: R.cfl };
+  }
+  return { DEFAULTS: DEFAULTS, DAYS: DAYS, par: par, flows: flows, balances: balances, deriv: deriv, stiffness: stiffness,
+    simulate: simulate, summary: summary };
+})();
+// MODEL END
+</script>
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const M = NPZD, DEF = M.DEFAULTS, DAYS = M.DAYS;
+const KEYS = ['N', 'P', 'Z', 'D'];
+const COL = { N: 'var(--n)', P: 'var(--p)', Z: 'var(--z)', D: 'var(--d)', tot: 'var(--ink)', ghost: 'var(--ink2)' };
+const BOXNAME = { N: 'nutrient (DIN)', P: 'phytoplankton', Z: 'zooplankton', D: 'detritus' };
+const BOXLONG = ['DIN', 'phytoplankton', 'zooplankton', 'detritus'];
+const FLOWNAME = { up: 'uptake', gr: 'grazing', fa: 'faeces', ex: 'excretion', mo: 'mortality', mi: 'mineralisation' };
+const FLOWS = ['up', 'gr', 'fa', 'ex', 'mo', 'mi'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MLEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const SLIDERS = [
+  { k: 'mu', name: 'Maximum uptake rate', sym: 'μ<sub>max</sub>', min: 0.1, max: 2, step: 0.05, unit: 'd⁻¹' },
+  { k: 'kN', name: 'Half-saturation for DIN', sym: 'k<sub>N</sub>', min: 0.5, max: 10, log: true, unit: 'mmol N m⁻³', hint: 'The DIN concentration at which f<sub>N</sub> = 0.5.' },
+  { k: 'g', name: 'Maximum grazing rate', sym: 'g<sub>max</sub>', min: 0.1, max: 2, step: 0.05, unit: 'd⁻¹' },
+  { k: 'mq', name: 'Zooplankton mortality', sym: 'm', min: 0.05, max: 2, step: 0.01, unit: '(mmol N m⁻³)⁻¹ d⁻¹', when: s => s.quad,
+    hint: 'With m·Z² the death rate per zooplankton grows with Z, so m is per (mmol N m⁻³) per day. Switching to m·Z changes its unit.' },
+  { k: 'ml', name: 'Zooplankton mortality', sym: 'm', min: 0.05, max: 1, step: 0.01, unit: 'd⁻¹', when: s => !s.quad,
+    hint: 'With m·Z every zooplankton dies at the same rate, so m is in d⁻¹. Switching to m·Z² changes its unit.' },
+  { k: 'r', name: 'Mineralisation rate', sym: 'r', min: 0.01, max: 3, log: true, unit: 'd⁻¹', off: s => !s.npzd,
+    offHint: 'NPZ has no detritus: faeces and dead zooplankton return to DIN at once.' },
+  { k: 'totN', name: 'Total nitrogen', sym: 'N<sub>tot</sub>', min: 2, max: 40, step: 0.1, unit: 'mmol N m⁻³',
+    hint: 'Stays constant during the run. P, Z and D start at 0.5, 0.3 and 0, the rest as DIN.' }
+];
+const SLIDERS2 = [
+  { k: 'kI', name: 'Half-saturation for light', sym: 'k<sub>I</sub>', min: 10, max: 600, log: true, unit: 'µmol photons m⁻² s⁻¹' },
+  { k: 'kP', name: 'Half-saturation for grazing', sym: 'k<sub>P</sub>', min: 0.4, max: 5, log: true, unit: 'mmol N m⁻³' },
+  { k: 'pf', name: 'Faeces share of grazing', sym: 'p<sub>f</sub>', min: 0, max: 0.9, step: 0.05, unit: '' },
+  { k: 'ex', name: 'Excretion rate', sym: 'e', min: 0, max: 0.5, step: 0.01, unit: 'd⁻¹' }
+];
+const ALLS = SLIDERS.concat(SLIDERS2);
+const SEGS1 = [
+  { k: 'npzd', label: 'Boxes', opts: [[true, 'NPZD'], [false, 'NPZ']] },
+  { k: 'quad', label: 'Zooplankton mortality', opts: [[true, 'm·Z²'], [false, 'm·Z']] },
+  { k: 'law', label: 'Light and DIN limitation combined as', opts: [['prod', 'product f<sub>I</sub>·f<sub>N</sub>'], ['min', 'minimum']] }
+];
+const SEGS2 = [
+  { k: 'light', label: 'Light', opts: [['season', 'seasonal'], ['const', 'constant, 540']] },
+  { k: 'dt', label: 'Time step', opts: [[0.01, '0.01 d'], [0.05, '0.05 d'], [0.2, '0.2 d'], [1, '1 d']] },
+  { k: 'method', label: 'Time stepping', opts: [['rk4', 'RK4'], ['euler', 'Euler']] }
+];
+const ALLSEGS = SEGS1.concat(SEGS2);
+
+let state = Object.assign({}, DEF, { day: 526 });
+let cur = null, ghost = null, editing = false, sel = 'up', CH = null, PP = null;
+const show = { N: true, P: true, Z: true, D: true, tot: true, ghost: true };
+
+function run(p) { const R = M.simulate(p); R.p = Object.assign({}, p); R.s = M.summary(R); return R; }
+
+// number formats
+function nf(x) {
+  if (!isFinite(x)) return 'n/a';
+  const a = Math.abs(x);
+  let s;
+  if (a === 0) s = '0';
+  else if (a >= 100) s = x.toFixed(0);
+  else if (a >= 10) s = x.toFixed(1);
+  else if (a >= 0.1) s = x.toFixed(2);
+  else if (a >= 0.001) s = x.toPrecision(2);
+  else s = x.toExponential(0).replace(/e([+-]\d+)/, (m, e) => '×10<sup>' + (+e) + '</sup>');
+  return s.replace('-', '−');
+}
+function nfs(x) { const a = Math.abs(x); return a > 0 && a < 0.01 ? (x > 0 ? '<0.01' : '>−0.01') : nf(x); } // svg text
+function sci(x) {
+  if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  return (x / 10 ** e).toFixed(0).replace('-', '−') + '×10<sup>' + String(e).replace('-', '−') + '</sup>';
+}
+function vfmt(v) { const a = Math.abs(v); return String(a >= 10 ? +v.toFixed(1) : a >= 1 ? +v.toFixed(2) : +v.toPrecision(2)); }
+function dateOf(doy) {
+  doy = Math.min(364, Math.max(0, doy));
+  let m = 0;
+  while (doy >= MLEN[m]) { doy -= MLEN[m]; m++; }
+  return (doy + 1) + ' ' + MONTHS[m];
+}
+function dayText(d) { return d >= DAYS ? 'end of year 2' : 'year ' + (d < 365 ? 1 : 2) + ', ' + dateOf(d % 365); }
+function niceTicks(max) {
+  const raw = max / 4, e = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(f => f * e).find(s => s >= raw);
+  const out = [];
+  for (let v = 0; v < max + step * 0.999; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+
+// ---------- flowchart ----------
+function wOf(flux) { return Math.min(24, 1.5 + 9 * Math.max(0, flux)); }
+function arrow(k, a, b, flux, place) {
+  const w = wOf(flux);
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  const hl = Math.min(L * 0.45, 7 + 0.8 * w), hw = w / 2 + 5;
+  const sx = b[0] - ux * hl, sy = b[1] - uy * hl;
+  const on = k === sel, c = on ? 'var(--acc)' : 'var(--arrow)';
+  const [lx, ly, anchor, one, name] = place(w);
+  const label = one
+    ? `<text x="${lx}" y="${ly}" text-anchor="${anchor}"><tspan class="an">${name || FLOWNAME[k]} </tspan><tspan class="av">${nfs(flux)}</tspan></text>`
+    : `<text x="${lx}" y="${ly}" text-anchor="${anchor}"><tspan class="an">${name || FLOWNAME[k]}</tspan><tspan class="av" x="${lx}" dy="15">${nfs(flux)}</tspan></text>`;
+  return `<g class="ar${on ? ' on' : ''}" data-k="${k}" tabindex="0" role="button" aria-label="${FLOWNAME[k]} ${nfs(flux)}">` +
+    `<line x1="${a[0]}" y1="${a[1]}" x2="${sx}" y2="${sy}" style="stroke:${c};stroke-width:${w}"/>` +
+    `<polygon points="${b[0]},${b[1]} ${sx + nx * hw},${sy + ny * hw} ${sx - nx * hw},${sy - ny * hw}" style="fill:${c}"/>` +
+    `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:transparent;stroke-width:${Math.max(38, w + 16)}"/>` +
+    label + '</g>';
+}
+function box(k, x, y, w, h, v, tot, faded) {
+  const frac = Math.max(0, Math.min(1, v / tot)), fh = h * frac;
+  let s = `<g class="bx"><clipPath id="cp${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/></clipPath>`;
+  if (!faded) {
+    s += `<rect class="fill" x="${x}" y="${y + h - fh}" width="${w}" height="${fh}" clip-path="url(#cp${k})" style="fill:${COL[k]};fill-opacity:.28"/>`;
+  }
+  s += `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" rx="8" style="fill:none;stroke:${COL[k]};stroke-width:2.5${faded ? ';stroke-dasharray:6 5' : ''}"/>`;
+  s += `<text x="${x + 11}" y="${y + 25}" class="bl">${k}</text><text x="${x + 11}" y="${y + 43}" class="bn">${BOXNAME[k]}</text>`;
+  s += `<text x="${x + w - 10}" y="${y + h - 11}" text-anchor="end" class="bv">${faded ? 'no stock' : nfs(v)}</text></g>`;
+  return s;
+}
+function drawDiagram() {
+  const svg = $('dgs'), W = $('dg').clientWidth, H = $('dg').clientHeight;
+  if (!W || !H || !cur) return;
+  const p = cur.p, d = state.day;
+  const v = { N: cur.N[d], P: cur.P[d], Z: cur.Z[d], D: cur.D[d] };
+  if (!isFinite(v.N)) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" class="warn">The run blew up before this day.</text>`; return; }
+  const f = M.flows(v.N, v.P, v.Z, v.D, d, p);
+  const bw = W < 400 ? 108 : Math.round(Math.min(176, Math.max(112, W * 0.3)));
+  const bh = Math.round(Math.min(100, Math.max(78, H * 0.24)));
+  const mx = W < 500 ? 1 : Math.round(Math.min(24, W * 0.03)), top = 48, bot = 24, gp = 5;
+  const B = { N: [mx, top], P: [W - mx - bw, top], Z: [W - mx - bw, H - bot - bh], D: [mx, H - bot - bh] };
+  const midY = (top + bh + B.Z[1]) / 2, yU = top + bh / 2, pcx = B.P[0] + bw / 2, one = W >= 600;
+  let s = '';
+  for (const k of KEYS) s += box(k, B[k][0], B[k][1], bw, bh, v[k], p.totN, k === 'D' && !p.npzd);
+  // light into P
+  const lx = B.P[0] + bw * 0.74;
+  s += `<line x1="${lx}" y1="4" x2="${lx}" y2="${top - 9}" style="stroke:var(--ink2);stroke-width:2;stroke-dasharray:4 3"/>` +
+    `<polygon points="${lx},${top - 3} ${lx - 5},${top - 11} ${lx + 5},${top - 11}" style="fill:var(--ink2)"/>` +
+    `<text x="${lx - 9}" y="17" text-anchor="end"><tspan class="an">light (PAR)</tspan><tspan class="av" x="${lx - 9}" dy="15">${nfs(f.I)}</tspan></text>`;
+  s += arrow('up', [B.N[0] + bw + gp, yU], [B.P[0] - gp, yU], f.up, w => [(B.N[0] + bw + B.P[0]) / 2, yU - w / 2 - 22, 'middle']);
+  s += arrow('gr', [pcx, top + bh + gp], [pcx, B.Z[1] - gp], f.gr, w => one ? [pcx - w / 2 - 9, midY + 5, 'end', true] : [pcx - w / 2 - 9, midY + 12, 'end']);
+  const ya = B.Z[1] + bh * 0.27, yb = B.Z[1] + bh * 0.75, xl = B.D[0] + bw + gp, xr = B.Z[0] - gp, xm = (xl + xr) / 2;
+  s += arrow('fa', [xr, ya], [xl, ya], f.fa, w => [xm, ya - w / 2 - 7, 'middle', true]);
+  s += arrow('mo', [xr, yb], [xl, yb], f.mo, w => [xm, yb + w / 2 + 15, 'middle', true]);
+  const ea = [B.Z[0] + bw * 0.04, B.Z[1] - gp], eb = [B.N[0] + bw * 0.88, top + bh + gp];
+  s += arrow('ex', ea, eb, f.ex, w => one ? [(ea[0] + eb[0]) / 2 + w / 2 + 12, midY - 8, 'start', true] : [(ea[0] + eb[0]) / 2 + w / 2 + 12, midY - 24, 'start']);
+  const mxx = B.N[0] + bw * 0.28;
+  s += arrow('mi', [mxx, B.D[1] - gp], [mxx, top + bh + gp], f.mi, w => [mxx + w / 2 + 9, one ? midY + 5 : midY + 8, 'start', one, p.npzd ? 'mineralisation' : 'instant return']);
+  svg.innerHTML = s;
+}
+function onArrow(e) {
+  const g = e.target.closest('.ar');
+  if (!g) return;
+  sel = g.dataset.k;
+  document.body.classList.add('tapped');
+  drawDiagram(); renderFormulas();
+}
+$('dgs').addEventListener('click', onArrow);
+$('dgs').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onArrow(e); } });
+
+// ---------- formulas ----------
+function formulaRows(f, v, p) {
+  const lim = p.law === 'min' ? 'min(f<sub>I</sub>, f<sub>N</sub>)' : 'f<sub>I</sub> × f<sub>N</sub>';
+  const limN = p.law === 'min' ? `min(${nf(f.fI)}, ${nf(f.fN)})` : `${nf(f.fI)} × ${nf(f.fN)}`;
+  return {
+    up: [`μ<sub>max</sub> × P × ${lim}`, `${nf(p.mu)} × ${nf(v.P)} × ${limN}`, f.up,
+      `light: f<sub>I</sub> = I/(I + k<sub>I</sub>) = ${nf(f.fI)} with I = ${nf(f.I)} µmol photons m⁻² s⁻¹; DIN: f<sub>N</sub> = N/(N + k<sub>N</sub>) = ${nf(f.fN)}`],
+    gr: ['g<sub>max</sub> × Z × P/(P + k<sub>P</sub>)', `${nf(p.g)} × ${nf(v.Z)} × ${nf(v.P / (v.P + p.kP))}`, f.gr],
+    fa: ['p<sub>f</sub> × grazing', `${nf(p.pf)} × ${nf(f.gr)}`, f.fa, 'This part of the grazed food is not digested.'],
+    ex: ['e × Z', `${nf(p.ex)} × ${nf(v.Z)}`, f.ex],
+    mo: p.quad ? ['m × Z × Z', `${nf(p.mq)} × ${nf(v.Z)} × ${nf(v.Z)}`, f.mo, 'Quadratic closure: Z also sets the death rate per zooplankton.']
+      : ['m × Z', `${nf(p.ml)} × ${nf(v.Z)}`, f.mo, 'Linear closure: every zooplankton dies at the same rate.'],
+    mi: p.npzd ? ['r × D', `${nf(p.r)} × ${nf(v.D)}`, f.mi]
+      : ['faeces + mortality', `${nf(f.fa)} + ${nf(f.mo)}`, f.mi, 'NPZ has no detritus stock: this nitrogen returns to DIN at once.']
+  };
+}
+function fname(k, p) { return k === 'mi' && !p.npzd ? 'instant return' : FLOWNAME[k]; }
+function rowHTML(k, r, on, p) {
+  return `<div class="fr${on ? ' on' : ''}" data-k="${k}"><div class="fh">${fname(k, p)} = ${r[0]}</div>` +
+    `<div class="fnums">= ${r[1]} = <b>${nf(r[2])}</b></div>${r[3] ? `<div class="fnote">${r[3]}</div>` : ''}</div>`;
+}
+function renderFormulas() {
+  if (!cur) return;
+  const d = state.day, p = cur.p;
+  const v = { N: cur.N[d], P: cur.P[d], Z: cur.Z[d], D: cur.D[d] };
+  if (!isFinite(v.N)) { $('selF').textContent = 'No values: the run blew up before this day.'; $('flist').innerHTML = ''; $('blist').innerHTML = ''; return; }
+  const f = M.flows(v.N, v.P, v.Z, v.D, d, p), rows = formulaRows(f, v, p);
+  const r = rows[sel];
+  $('selF').innerHTML = `<b>${fname(sel, p)}</b> = ${r[0]} = ${r[1]} = <b>${nf(r[2])}</b> mmol N m⁻³ d⁻¹`;
+  $('flist').innerHTML = FLOWS.map(k => rowHTML(k, rows[k], k === sel, p)).join('');
+  const b = M.balances(f, p), sum = b[0] + b[1] + b[2] + b[3];
+  const sg = x => (x >= 0 ? '+' : '') + nf(x);
+  const L = p.npzd
+    ? [`dN/dt = excretion + mineralisation − uptake = ${sg(b[0])}`, `dP/dt = uptake − grazing = ${sg(b[1])}`,
+      `dZ/dt = grazing − faeces − excretion − mortality = ${sg(b[2])}`, `dD/dt = faeces + mortality − mineralisation = ${sg(b[3])}`]
+    : [`dN/dt = excretion + instant return − uptake = ${sg(b[0])}`, `dP/dt = uptake − grazing = ${sg(b[1])}`,
+      `dZ/dt = grazing − faeces − excretion − mortality = ${sg(b[2])}`, 'D is not modelled in NPZ'];
+  L.push(`<b>Sum of the four = ${Math.abs(sum) < 1e-300 ? '0' : sci(sum)}</b>: every arrow leaves one box and enters another, so the flows cancel.`);
+  L.push(`Total N over the run: ${nf(cur.p.totN)} mmol N m⁻³, largest change ${cur.s.drift ? sci(cur.s.drift) : '0'}.`);
+  $('blist').innerHTML = L.map(x => `<li>${x}</li>`).join('');
+}
+
+// ---------- time series ----------
+function sumSeries(R) { const t = new Float64Array(DAYS + 1); for (let i = 0; i <= DAYS; i++) t[i] = R.N[i] + R.P[i] + R.Z[i] + R.D[i]; return t; }
+function drawChart() {
+  const svg = $('chs'), W = $('ch').clientWidth, H = $('ch').clientHeight;
+  if (!W || !H || !cur) return;
+  const m = { l: 40, r: 58, t: 28, b: 36 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const runs = [cur];
+  if (ghost && show.ghost) runs.push(ghost);
+  let ymax = 0, ymin = 0;
+  for (const R of runs) {
+    R.tot = R.tot || sumSeries(R);
+    const sers = KEYS.filter(k => show[k]).map(k => R[k]);
+    if (show.tot) sers.push(R.tot);
+    for (const a of sers) for (let i = 0; i <= DAYS; i++) { if (a[i] > ymax) ymax = a[i]; if (a[i] < ymin) ymin = a[i]; }
+  }
+  // an unstable run can leave any range: keep the axis near the nitrogen there is, the plot is clipped
+  const cap = 1.5 * Math.max(cur.p.totN, ghost && show.ghost ? ghost.p.totN : 0);
+  ymax = Math.min(ymax, cap); ymin = Math.max(ymin, -0.4 * cap);
+  if (!(ymax > 0)) ymax = 1;
+  const T0 = niceTicks(ymax * 1.02), st = T0[1] - T0[0];
+  ymax = T0[T0.length - 1];
+  const T = T0.slice();
+  if (ymin < -1e-9) { const lo = -Math.ceil(-ymin / st) * st; for (let v = -st; v >= lo - 1e-9; v -= st) T.unshift(+v.toFixed(6)); ymin = lo; } else ymin = 0;
+  const X = d => m.l + d / DAYS * pw, Y = v => m.t + ph - (v - ymin) / (ymax - ymin) * ph;
+  CH = { X, Y, m, pw, ph };
+  let s = `<clipPath id="plotclip"><rect x="${m.l}" y="${m.t - 2}" width="${pw}" height="${ph + 4}"/></clipPath>`;
+  for (const t of T) s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y(t)}" y2="${Y(t)}" class="grid"/><text x="${m.l - 6}" y="${Y(t) + 4}" text-anchor="end" class="tk">${t}</text>`;
+  s += `<line x1="${X(365)}" x2="${X(365)}" y1="${m.t}" y2="${m.t + ph}" class="grid" style="stroke-dasharray:3 3"/>`;
+  for (const [d, l] of [[0, 'Jan'], [181, 'Jul'], [365, 'Jan'], [546, 'Jul'], [730, 'Jan']]) s += `<text x="${X(d)}" y="${m.t + ph + 16}" text-anchor="middle" class="tk">${l}</text>`;
+  s += `<text x="2" y="${m.t + ph + 32}" class="tk">mmol N m⁻³</text>`;
+  s += `<text x="${X(182)}" y="${m.t + ph + 32}" text-anchor="middle" class="tk">year 1</text><text x="${X(547)}" y="${m.t + ph + 32}" text-anchor="middle" class="tk">year 2</text>`;
+  const base = m.t - 10, pts = [];
+  for (let d = 0; d <= DAYS; d += 5) pts.push(`${X(d).toFixed(1)},${(base - M.par(d, cur.p) / 980 * 14).toFixed(1)}`);
+  s += `<path d="M${X(0)},${base} L${pts.join(' L')} L${X(DAYS)},${base}Z" class="par"/><text x="${m.l - 6}" y="${base}" text-anchor="end" class="tk">light</text>`;
+  s += '<g clip-path="url(#plotclip)">';
+  const path = a => { let d = ''; for (let i = 0; i <= DAYS; i++) { if (!isFinite(a[i])) break; d += (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(a[i]).toFixed(1); } return d; };
+  if (ghost && show.ghost) {
+    for (const k of KEYS) if (show[k]) s += `<path d="${path(ghost[k])}" class="ln gh" style="stroke:${COL[k]}"/>`;
+    if (show.tot) s += `<path d="${path(ghost.tot)}" class="tot" style="opacity:.35"/>`;
+  }
+  if (show.tot) s += `<path d="${path(cur.tot)}" class="tot"/>`;
+  for (const k of ['N', 'D', 'Z', 'P']) if (show[k]) s += `<path d="${path(cur[k])}" class="ln${k === 'P' ? ' lp' : ''}" style="stroke:${COL[k]}"/>`;
+  s += '</g>';
+  const last = a => { for (let i = DAYS; i >= 0; i--) if (isFinite(a[i])) return Math.max(ymin, Math.min(ymax, a[i])); return 0; };
+  const labs = KEYS.filter(k => show[k]).map(k => ({ t: k, y: Y(last(cur[k])), c: COL[k] }));
+  if (show.tot) labs.push({ t: 'total', y: Y(last(cur.tot)), c: COL.tot });
+  labs.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 15) labs[i].y = labs[i - 1].y + 15;
+  const over = labs.length ? labs[labs.length - 1].y - (m.t + ph - 3) : 0;
+  if (over > 0) for (const l of labs) l.y -= over;
+  for (const l of labs) s += `<line x1="${m.l + pw + 6}" x2="${m.l + pw + 16}" y1="${l.y}" y2="${l.y}" class="sw" style="stroke:${l.c}"/><text x="${m.l + pw + 20}" y="${l.y + 4}">${l.t}</text>`;
+  s += '<g id="curg"></g>';
+  svg.innerHTML = s;
+  drawCursor();
+}
+function drawCursor() {
+  const g = $('curg');
+  if (!g || !CH) return;
+  const d = state.day, x = CH.X(d);
+  let s = `<line x1="${x}" x2="${x}" y1="${CH.m.t}" y2="${CH.m.t + CH.ph}" class="cur"/>`;
+  for (const k of KEYS) if (show[k] && isFinite(cur[k][d]) && CH.Y(cur[k][d]) >= CH.m.t - 2 && CH.Y(cur[k][d]) <= CH.m.t + CH.ph + 2) s += `<circle cx="${x}" cy="${CH.Y(cur[k][d])}" r="5" class="dot" style="fill:${COL[k]}"/>`;
+  g.innerHTML = s;
+}
+let scrub = false;
+function dayFromX(e) {
+  if (!CH) return;
+  const r = $('ch').getBoundingClientRect();
+  setDay(Math.max(0, Math.min(DAYS, Math.round((e.clientX - r.left - CH.m.l) / CH.pw * DAYS))));
+}
+$('ch').addEventListener('pointerdown', e => { scrub = true; stopPlay(); try { $('ch').setPointerCapture(e.pointerId); } catch (err) { } dayFromX(e); });
+$('ch').addEventListener('pointermove', e => { if (scrub) dayFromX(e); });
+for (const ev of ['pointerup', 'pointercancel']) $('ch').addEventListener(ev, () => { if (scrub) { scrub = false; writeHash(); } });
+
+// ---------- phase plane ----------
+function drawPhase() {
+  const svg = $('pps'), W = $('pp').clientWidth, H = $('pp').clientHeight;
+  if (!$('phase').open || !W || !H || !cur) return;
+  const m = { l: 44, r: 14, t: 12, b: 40 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  let s0;
+  const runs = ghost && show.ghost ? [cur, ghost] : [cur];
+  let xm = 0, ym = 0;
+  for (let i = 0; i <= DAYS; i++) { if (cur.P[i] > xm) xm = cur.P[i]; if (cur.Z[i] > ym) ym = cur.Z[i]; }
+  const TX = niceTicks((xm || 1) * 1.02), TY = niceTicks((ym || 1) * 1.02);
+  s0 = `<clipPath id="ppclip"><rect x="${m.l}" y="${m.t - 2}" width="${pw}" height="${ph + 4}"/></clipPath>`;
+  xm = TX[TX.length - 1]; ym = TY[TY.length - 1];
+  const X = v => m.l + v / xm * pw, Y = v => m.t + ph - v / ym * ph;
+  PP = { X, Y };
+  let s = s0;
+  for (const t of TY) s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y(t)}" y2="${Y(t)}" class="grid"/><text x="${m.l - 6}" y="${Y(t) + 4}" text-anchor="end" class="tk">${t}</text>`;
+  for (const t of TX) s += `<text x="${X(t)}" y="${m.t + ph + 16}" text-anchor="middle" class="tk">${t}</text>`;
+  s += `<text x="${m.l + pw}" y="${m.t + ph + 34}" text-anchor="end" class="tk">P, mmol N m⁻³</text><text x="${m.l + 6}" y="${m.t + 12}" class="tk">Z</text>`;
+  const path = (R, a, b) => { let d = ''; for (let i = a; i <= b; i++) { if (!isFinite(R.P[i])) break; d += (i > a ? 'L' : 'M') + X(R.P[i]).toFixed(1) + ',' + Y(R.Z[i]).toFixed(1); } return d; };
+  s += '<g clip-path="url(#ppclip)">';
+  if (runs[1]) s += `<path d="${path(ghost, 365, DAYS)}" class="ln" style="stroke:var(--ink2);stroke-dasharray:5 4;opacity:.7"/>`;
+  s += `<path d="${path(cur, 0, 365)}" class="ln" style="stroke:var(--acc);opacity:.3;stroke-width:1.5"/>`;
+  s += `<path d="${path(cur, 365, DAYS)}" class="ln" style="stroke:var(--acc)"/></g>`;
+  s += '<g id="ppdot"></g>';
+  svg.innerHTML = s;
+  drawPhaseDot();
+}
+function drawPhaseDot() {
+  const g = $('ppdot');
+  if (!g || !PP || !$('phase').open) return;
+  const d = state.day;
+  g.innerHTML = isFinite(cur.P[d]) ? `<circle cx="${PP.X(cur.P[d])}" cy="${PP.Y(cur.Z[d])}" r="6" class="dot" style="fill:var(--acc)"/>` : '';
+}
+
+// ---------- table, summary, day ----------
+function drawTable() {
+  if (!$('table').open || !cur) return;
+  const mid = [14, 45, 73, 104, 134, 165, 195, 226, 257, 287, 318, 348];
+  let h = '<thead><tr><th>Month</th><th>N</th><th>P</th><th>Z</th><th>D</th><th>total</th></tr></thead><tbody>';
+  mid.forEach((dd, i) => {
+    const d = 365 + dd;
+    h += `<tr><td>${MONTHS[i].slice(0, 3)}</td>${KEYS.map(k => `<td>${nf(cur[k][d])}</td>`).join('')}<td>${nf(cur.N[d] + cur.P[d] + cur.Z[d] + cur.D[d])}</td></tr>`;
+  });
+  $('mtab').innerHTML = h + '</tbody>';
+}
+// P in year 2 in words: nearly constant, one peak, or the dates of several peaks.
+// A peak counts if its prominence (height above the higher of the two lowest points between it and
+// a higher value or the year's edge) exceeds 30 % of the year-2 range.
+function pdesc(R) {
+  const s = R.s, rg = s.pmax - s.pmin, pk = [];
+  if (rg < 0.05 * s.pmax) return `nearly constant at ${nf((s.pmax + s.pmin) / 2)} mmol N m⁻³`;
+  for (let d = 366; d < DAYS; d++) {
+    if (!(R.P[d] > R.P[d - 1] && R.P[d] >= R.P[d + 1])) continue;
+    let l = R.P[d], r = R.P[d];
+    for (let e = d - 1; e >= 365 && R.P[e] <= R.P[d]; e--) l = Math.min(l, R.P[e]);
+    for (let e = d + 1; e <= DAYS && R.P[e] <= R.P[d]; e++) r = Math.min(r, R.P[e]);
+    if (R.P[d] - Math.max(l, r) > 0.3 * rg) pk.push(d - 365);
+  }
+  const range = `from ${nf(s.pmin)} to ${nf(s.pmax)} mmol N m⁻³`;
+  if (pk.length > 4) return `${range}, ${pk.length} peaks`;
+  if (pk.length > 1) return `${range}, peaks on ${pk.slice(0, -1).map(dateOf).join(', ')} and ${dateOf(pk[pk.length - 1])}`;
+  return `${range}, highest on ${dateOf(s.peak)}`;
+}
+function renderSummary() {
+  const s = cur.s;
+  let h = s.blowup ? '<span class="warn">The run blew up: the time step is too long for these rates. Choose a shorter one or RK4.</span>'
+    : `Year 2: P ${pdesc(cur)}.`;
+  const c = s.cfl, fast = c.day >= 0;
+  if (fast) h = `<span class="warn">Time step too long from ${dayText(c.day)}: ${BOXLONG[c.box]} reacts within ${nf(cur.p.dt / c.v)} d, less than the time step of ${cur.p.dt} d. The values may not be reliable.</span>` +
+    (cur.p.dt > 0.01 || cur.p.method === 'euler' ? ' <button type="button" class="btn fix" id="fixdt">Use RK4, dt = 0.01 d</button>' : '');
+  else if (s.minV < -1e-9) h += ` <span class="warn">A stock went below zero (${nf(s.minV)}): shorten the time step.</span>`;
+  if (ghost && show.ghost) h += ghost.s.blowup ? '<br><span class="gtxt">Previous run: blew up.</span>'
+    : `<br><span class="gtxt">Previous run: P ${pdesc(ghost)}.</span>`;
+  $('summary').innerHTML = h;
+  const fx = $('fixdt');
+  if (fx) fx.addEventListener('click', () => { ghost = cur; state.dt = 0.01; state.method = 'rk4'; syncControls(); rerun(); writeHash(); });
+  $('cflnote').innerHTML = c.v > 0 ? `The fastest time scale in this run is ${nf(cur.p.dt / c.v)} d (${BOXLONG[c.box]}). The time step has to stay below it: the box-model version of a CFL condition.` : '';
+}
+function drawDay() {
+  $('dayLabel').textContent = dayText(state.day);
+  drawDiagram(); drawCursor(); drawPhaseDot(); renderFormulas();
+}
+function setDay(d) {
+  if (d === state.day) return;
+  state.day = d; $('day').value = d; drawDay();
+}
+function drawAll() {
+  cur.tot = sumSeries(cur);
+  drawChart(); drawPhase(); drawTable(); renderSummary(); drawDay(); renderChips();
+}
+
+// ---------- play ----------
+let playing = false, lastT = 0, dayF = 0;
+const PLAY = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1" fill="currentColor"/></svg>';
+function setPlayIcon() { $('play').innerHTML = playing ? PAUSE : PLAY; $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play the two years'); }
+function stopPlay() { if (playing) { playing = false; setPlayIcon(); writeHash(); } }
+function tick(ts) {
+  if (!playing) return;
+  dayF += Math.min(100, ts - lastT) / 1000 * 50;
+  lastT = ts;
+  if (dayF >= DAYS) { dayF = DAYS; playing = false; setPlayIcon(); writeHash(); }
+  setDay(Math.floor(dayF));
+  if (playing) requestAnimationFrame(tick);
+}
+$('play').addEventListener('click', () => {
+  playing = !playing;
+  if (playing) { if (state.day >= DAYS) setDay(0); dayF = state.day; lastT = performance.now(); requestAnimationFrame(tick); }
+  else writeHash();
+  setPlayIcon();
+});
+$('day').addEventListener('input', e => { stopPlay(); setDay(+e.target.value); });
+$('day').addEventListener('change', writeHash);
+
+// ---------- controls ----------
+function toPos(c, v) { return c.log ? Math.round((Math.log10(v) - Math.log10(c.min)) / (Math.log10(c.max) - Math.log10(c.min)) * 1000) : v; }
+function fromPos(c, x) {
+  x = +x;
+  if (c.log) return +(10 ** (Math.log10(c.min) + x / 1000 * (Math.log10(c.max) - Math.log10(c.min)))).toPrecision(2);
+  return +x.toFixed(4);
+}
+function sliderHTML(c) {
+  const range = c.log ? 'min="0" max="1000" step="10"' : `min="${c.min}" max="${c.max}" step="${c.step}"`;
+  const x = c.log ? toPos(c, DEF[c.k]) / 1000 : (DEF[c.k] - c.min) / (c.max - c.min);
+  return `<div class="sl" id="row-${c.k}"><label for="s-${c.k}"><span>${c.name} <span class="sym">${c.sym}</span></span><output id="o-${c.k}" for="s-${c.k}"></output></label>` +
+    `<div class="trk"><input type="range" id="s-${c.k}" ${range}><span class="tick" style="--x:${x.toFixed(4)}" title="course value"></span></div>` +
+    (c.hint || c.offHint ? `<p class="hint" id="h-${c.k}"></p>` : '') + '</div>';
+}
+function segHTML(c) {
+  return `<div class="field"><span class="flabel" id="l-${c.k}">${c.label}</span><div class="seg" role="group" aria-labelledby="l-${c.k}">` +
+    c.opts.map((o, i) => `<button type="button" data-k="${c.k}" data-i="${i}" aria-pressed="false">${o[1]}</button>`).join('') + '</div></div>';
+}
+function syncControls() {
+  for (const c of ALLSEGS) document.querySelectorAll(`.seg button[data-k="${c.k}"]`).forEach(b => b.setAttribute('aria-pressed', String(c.opts[+b.dataset.i][0] === state[c.k])));
+  for (const c of ALLS) {
+    const row = $('row-' + c.k), el = $('s-' + c.k), off = c.off ? c.off(state) : false;
+    row.hidden = c.when ? !c.when(state) : false;
+    el.value = toPos(c, state[c.k]);
+    el.disabled = off;
+    $('o-' + c.k).textContent = (off ? 'not used' : vfmt(state[c.k]) + (c.unit ? ' ' + c.unit : ''));
+    const h = $('h-' + c.k);
+    if (h) { h.innerHTML = off ? c.offHint : (c.hint || ''); h.hidden = !h.innerHTML; }
+  }
+}
+let pending = false;
+function rerun() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => { pending = false; cur = run(state); drawAll(); });
+}
+function buildControls() {
+  $('segs1').innerHTML = SEGS1.map(segHTML).join('');
+  $('segs2').innerHTML = SEGS2.map(segHTML).join('');
+  $('sliders1').innerHTML = SLIDERS.map(sliderHTML).join('');
+  $('sliders2').innerHTML = SLIDERS2.map(sliderHTML).join('');
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    const c = ALLSEGS.find(x => x.k === b.dataset.k), v = c.opts[+b.dataset.i][0];
+    if (state[c.k] === v) return;
+    ghost = cur; state[c.k] = v;
+    syncControls(); rerun(); writeHash();
+  }));
+  for (const c of ALLS) {
+    const el = $('s-' + c.k);
+    el.addEventListener('input', () => {
+      if (!editing) { ghost = cur; editing = true; }
+      state[c.k] = fromPos(c, el.value);
+      $('o-' + c.k).textContent = vfmt(state[c.k]) + (c.unit ? ' ' + c.unit : '');
+      rerun();
+    });
+    for (const ev of ['change', 'pointerup', 'pointercancel', 'blur']) el.addEventListener(ev, () => { if (editing) { editing = false; writeHash(); } });
+  }
+  $('reset').addEventListener('click', () => {
+    ghost = null; state = Object.assign({}, DEF, { day: state.day });
+    document.querySelectorAll('.card .ans').forEach(a => { a.hidden = true; });
+    document.querySelectorAll('.card .run').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    syncControls(); rerun(); writeHash();
+  });
+  document.querySelectorAll('.card .run').forEach(b => b.addEventListener('click', () => {
+    const gs = b.dataset.ghost;
+    ghost = gs === 'prev' ? cur : run(Object.assign({}, DEF, gs ? JSON.parse(gs) : {}));
+    state = Object.assign({}, DEF, JSON.parse(b.dataset.set));
+    cur = run(state);
+    state.day = 365 + cur.s.peak; $('day').value = state.day;
+    const card = b.closest('.card');
+    card.querySelector('.ans').hidden = false;
+    document.querySelectorAll('.card .run').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    if (b.dataset.open) $(b.dataset.open).open = true;
+    syncControls(); drawAll(); writeHash();
+  }));
+  for (const id of ['phase', 'table', 'formulas']) $(id).addEventListener('toggle', () => { drawPhase(); drawTable(); renderFormulas(); });
+}
+const CHIPS = [['N', 'N'], ['P', 'P'], ['Z', 'Z'], ['D', 'D'], ['tot', 'total N'], ['ghost', 'previous run']];
+function renderChips() {
+  $('chips').innerHTML = CHIPS.map(([k, t]) => {
+    const dis = k === 'ghost' && !ghost;
+    const sw = k === 'ghost' ? 'background:var(--ink2);opacity:.45' : k === 'tot' ? 'background:var(--ink);height:2px' : `background:${COL[k]}`;
+    return `<button type="button" class="chip" data-k="${k}" aria-pressed="${show[k] && !dis}"${dis ? ' disabled' : ''}><i style="${sw}"></i>${t}</button>`;
+  }).join('');
+}
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if (!b || b.disabled) return;
+  show[b.dataset.k] = !show[b.dataset.k];
+  drawChart(); drawPhase(); renderSummary(); renderChips();
+});
+
+// ---------- URL hash: settings that differ from the course run, and the day ----------
+const HK = { mu: 'mu', kN: 'kn', g: 'g', mq: 'mq', ml: 'ml', r: 'r', totN: 'tn', kI: 'ki', kP: 'kp', pf: 'pf', ex: 'ex', dt: 'dt' };
+const FLAGS = { npz: ['npzd', false], lin: ['quad', false], min: ['law', 'min'], constlight: ['light', 'const'], euler: ['method', 'euler'] };
+let lastHash = '', hashT = 0;
+function hashOf(s) {
+  const a = [];
+  for (const f in FLAGS) if (s[FLAGS[f][0]] === FLAGS[f][1]) a.push(f);
+  for (const k in HK) if (s[k] !== DEF[k]) a.push(HK[k] + '=' + s[k]);
+  a.push('day=' + s.day);
+  return a.join('&');
+}
+function writeHash() {
+  clearTimeout(hashT);
+  hashT = setTimeout(() => { lastHash = '#' + hashOf(state); try { history.replaceState(null, '', lastHash); } catch (e) { } }, 250);
+}
+function readHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (!h) return false;
+  const s = Object.assign({}, DEF, { day: state.day });
+  for (const part of h.split('&')) {
+    const [a, b] = part.split('=');
+    if (FLAGS[a]) { s[FLAGS[a][0]] = FLAGS[a][1]; continue; }
+    const x = parseFloat(b);
+    if (!isFinite(x)) continue;
+    if (a === 'day') { s.day = Math.max(0, Math.min(DAYS, Math.round(x))); continue; }
+    const key = Object.keys(HK).find(k => HK[k] === a);
+    if (key === 'dt') { if ([0.01, 0.05, 0.2, 1].includes(x)) s.dt = x; }
+    else if (key) { const c = ALLS.find(c => c.k === key); s[key] = Math.max(c.min, Math.min(c.max, x)); }
+  }
+  state = s;
+  return true;
+}
+window.addEventListener('hashchange', () => {
+  if (location.hash === lastHash) return;
+  if (readHash()) { ghost = cur; syncControls(); cur = run(state); $('day').value = state.day; drawAll(); }
+});
+
+// ---------- layout ----------
+const narrow = window.matchMedia('(max-width: 959px)');
+const ro = new ResizeObserver(entries => {
+  for (const en of entries) {
+    if (!cur) return;
+    if (en.target.id === 'dg') drawDiagram();
+    else if (en.target.id === 'ch') drawChart();
+    else if (en.target.id === 'pp') drawPhase();
+  }
+});
+
+// ---------- start ----------
+buildControls();
+const fromHash = readHash();
+cur = run(state);
+if (!fromHash || !/(^|[#&])day=/.test(location.hash)) state.day = 365 + cur.s.peak;
+$('day').value = state.day;
+setPlayIcon(); syncControls(); drawAll();
+for (const id of ['dg', 'ch', 'pp']) ro.observe($(id));
+if (!narrow.matches) $('formulas').open = true;
+}
+</script>
+</body>
+</html>
