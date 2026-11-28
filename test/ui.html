@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NPZD simulator: interaction test</title>
+<!-- Run with: bash web/test/ui.sh. Loads ../index.html in an iframe at phone and laptop size, clicks through
+     the tabs, cards, run bar, flowchart, sliders, views and hash links, and writes PASS/FAIL lines into #out. -->
+</head>
+<body>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById('out');
+let pass = 0, fail = 0, size = '';
+function log(s) { out.textContent += s + '\n'; }
+function check(name, ok, info) { if (ok) pass++; else fail++; log(`${ok ? 'PASS' : 'FAIL'} [${size}] ${name}${!ok && info !== undefined ? '  (' + info + ')' : ''}`); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let fr = null;
+async function load(w, h, hash) {
+  if (fr) fr.remove();
+  fr = document.createElement('iframe');
+  fr.style.cssText = `width:${w}px;height:${h}px;border:0;display:block`;
+  const done = new Promise(r => fr.addEventListener('load', r, { once: true }));
+  fr.src = '../index.html' + (hash ? '#' + hash : '');
+  document.body.appendChild(fr);
+  await done;
+  // Headless virtual time gives about 3 animation frames per second: run rAF callbacks on a timer and
+  // scroll without animation, so reruns and scrolling finish within the test's waits.
+  const fw = fr.contentWindow;
+  fw.requestAnimationFrame = cb => fw.setTimeout(() => cb(fw.performance.now()), 16);
+  const siv = fw.Element.prototype.scrollIntoView;
+  fw.Element.prototype.scrollIntoView = function (o) { return siv.call(this, Object.assign({}, typeof o === 'object' ? o : {}, { behavior: 'auto' })); };
+  fr.contentWindow.__errors = [];
+  fr.contentWindow.addEventListener('error', e => fr.contentWindow.__errors.push(e.message));
+  fr.contentWindow.addEventListener('unhandledrejection', e => fr.contentWindow.__errors.push(String(e.reason)));
+  await sleep(400);
+  return fr.contentDocument;
+}
+const W = () => fr.contentWindow;
+const hashNow = () => W().location.hash;
+function click(el) { el.dispatchEvent(new (W().MouseEvent)('click', { bubbles: true, cancelable: true })); }
+function noSideScroll(d, w) { return d.documentElement.scrollWidth <= w; }
+function visible(el) { return !!el && !el.closest('[hidden]') && el.getClientRects().length > 0; }
+
+async function suite(w, h) {
+  size = w + 'x' + h;
+  let d = await load(w, h, '');
+  check('flowchart has four boxes', d.querySelectorAll('#dgs .bx').length === 4);
+  check('chart drawn', d.querySelectorAll('#chs path').length >= 5);
+  check('box label says DIN', d.querySelector('#dgs .bl').textContent === 'DIN');
+  check('no sideways scroll on load', noSideScroll(d, w), d.documentElement.scrollWidth);
+  check('summary names the reference run', /reference run/.test(d.getElementById('summary').textContent));
+
+  // tabs
+  for (const t of ['arrows', 'budget', 'about', 'q']) {
+    click(d.getElementById('t-' + t)); await sleep(350);
+    const ok = ['q', 'arrows', 'budget', 'about'].every(k => d.getElementById('p-' + k).hidden === (k !== t));
+    check(`tab ${t} shows only its panel`, ok);
+    check(`tab ${t} in hash`, t === 'q' ? !/tab=/.test(hashNow()) : hashNow().includes('tab=' + t), hashNow());
+    check(`tab ${t}: no sideways scroll`, noSideScroll(d, w), d.documentElement.scrollWidth);
+  }
+  click(d.getElementById('t-budget')); await sleep(300);
+  check('budget: monthly table has 12 rows', d.querySelectorAll('#mtab tbody tr').length === 12);
+  check('budget: balances list says dDIN/dt', /dDIN\/dt/.test(d.getElementById('blist').textContent));
+  click(d.getElementById('csv')); await sleep(200);
+  check('CSV button raises no error', W().__errors.length === 0, W().__errors.join('; '));
+  click(d.getElementById('t-q')); await sleep(300);
+
+  // every card: a guess, every run button
+  for (const card of d.querySelectorAll('#p-q .card')) {
+    const id = card.id, opts = card.querySelectorAll('.opt');
+    click(opts[0]);
+    check(`${id}: guess can be picked`, opts[0].getAttribute('aria-pressed') === 'true');
+    for (const b of card.querySelectorAll('.run')) {
+      if (!visible(b)) continue;
+      click(b); await sleep(250);
+      check(`${id}: "${b.textContent}" shows the answer`, !card.querySelector('.ans').hidden);
+      check(`${id}: "${b.textContent}" pressed`, b.getAttribute('aria-pressed') === 'true');
+      check(`${id}: "${b.textContent}" not stale`, card.querySelector('.stale').hidden);
+      const set = JSON.parse(b.dataset.set);
+      const isRef = Object.keys(set).every(k => set[k] === { r: 0.1 }[k]);
+      check(`${id}: "${b.textContent}" hash`, isRef ? /^#day=\d+$/.test(hashNow()) : hashNow().length > 9, hashNow());
+    }
+    const right = opts[+card.dataset.answer];
+    check(`${id}: right option marked`, right.classList.contains('right') && !!right.querySelector('.ab'));
+    check(`${id}: no sideways scroll`, noSideScroll(d, w), d.documentElement.scrollWidth);
+  }
+  check('sensitivity table has 10 rows', d.querySelectorAll('#senstab tbody tr').length === 10);
+  check('sensitivity: g_max row first, 87 days earlier', /−87 d/.test(d.querySelector('#senstab tbody tr').textContent), d.querySelector('#senstab tbody tr') && d.querySelector('#senstab tbody tr').textContent);
+
+  // stale answer and Next
+  const c1 = d.getElementById('q-npz');
+  click(c1.querySelector('.runs .run')); await sleep(250);
+  click(c1.querySelector('.next')); await sleep(600);
+  check('Next focuses the next card', d.activeElement === d.querySelector('#q-lin h3'), d.activeElement && d.activeElement.outerHTML.slice(0, 60));
+  click(d.getElementById('t-arrows')); await sleep(300);
+  const sg = d.getElementById('s-g');
+  sg.value = 1.5; sg.dispatchEvent(new (W().Event)('input', { bubbles: true })); sg.dispatchEvent(new (W().Event)('change', { bubbles: true }));
+  await sleep(400);
+  check('slider marks the old answer stale', !c1.querySelector('.stale').hidden);
+  check('slider selects its arrow in the flowchart', d.querySelector('#dgs .ar.on') && d.querySelector('#dgs .ar.on').dataset.k === 'gr');
+  check('course-value button appears', visible(d.getElementById('rv-g')));
+  check('faint chip names the previous run', /NPZ/.test(d.getElementById('faint').textContent), d.getElementById('faint').textContent);
+  check('summary names the current run', /g\s*max = 1\.5/.test(d.getElementById('summary').textContent.replace(/\s+/g, ' ')), d.getElementById('summary').textContent);
+
+  // swap, course value, reset
+  click(d.getElementById('swap')); await sleep(400);
+  check('Swap brings back the NPZ run', /npz/.test(hashNow()) && !/g=1\.5/.test(hashNow()), hashNow());
+  click(d.getElementById('swap')); await sleep(400);
+  click(d.getElementById('rv-g')); await sleep(400);
+  check('course-value button resets g_max', d.getElementById('o-g').textContent.startsWith('1 '), d.getElementById('o-g').textContent);
+  click(d.getElementById('reset')); await sleep(400);
+  check('Reset leaves only day and tab in the hash', /^#day=\d+&tab=arrows$/.test(hashNow()), hashNow());
+
+  // flowchart arrow → formula → Arrows tab group
+  click(d.getElementById('t-q')); await sleep(300);
+  click(d.querySelector('#dgs .ar[data-k="mi"] line')); await sleep(200);
+  check('arrow tap shows its formula', /mineralisation/.test(d.getElementById('selF').textContent));
+  check('formula strip visible after tap', visible(d.getElementById('selF')));
+  click(d.getElementById('goArrow')); await sleep(700);
+  check('"Change this arrow" opens the Arrows tab', d.getElementById('t-arrows').getAttribute('aria-selected') === 'true');
+  check('"Change this arrow" highlights its group', d.getElementById('g-mi').classList.contains('on'));
+  const gtop = d.getElementById('g-mi').getBoundingClientRect().top;
+  check('group scrolled into view', gtop >= 0 && gtop < h * 0.6, gtop);
+  click(d.querySelector('#g-mi .seg button[data-i="1"]')); await sleep(400);
+  check('NPZ switch in the mineralisation group', /npz/.test(hashNow()) && d.getElementById('s-r').disabled, hashNow());
+  click(d.getElementById('reset2')); await sleep(400);
+
+  // P–Z view, share, projector mode
+  click(d.querySelector('#viewseg button[data-view="pz"]')); await sleep(400);
+  check('P–Z view shows the phase plane', visible(d.getElementById('pp')) && !visible(d.getElementById('ch')) && d.querySelectorAll('#pps path').length >= 2);
+  check('P–Z view in hash', hashNow().includes('view=pz'), hashNow());
+  click(d.querySelector('#viewseg button[data-view="ts"]')); await sleep(300);
+  click(d.getElementById('share')); await sleep(2500);
+  check('Share gives feedback', d.getElementById('shareMsg').textContent.length > 0, d.getElementById('shareMsg').textContent);
+  click(d.getElementById('presentBtn')); await sleep(400);
+  check('projector mode on', d.body.classList.contains('present') && hashNow().includes('present'));
+  check('projector mode: no sideways scroll', noSideScroll(d, w), d.documentElement.scrollWidth);
+  click(d.getElementById('presentBtn')); await sleep(300);
+  check('no JS errors during the clicks', W().__errors.length === 0, W().__errors.join('; '));
+
+  // links: new keys and the old ones
+  d = await load(w, h, 'lin&tab=arrows&view=pz&day=200');
+  check('hash: m·Z switch on', d.querySelector('.seg button[data-k="quad"][data-i="1"]').getAttribute('aria-pressed') === 'true');
+  check('hash: Arrows tab open', !d.getElementById('p-arrows').hidden);
+  check('hash: P–Z view', visible(d.getElementById('pp')));
+  check('hash: day 200 is in year 1', /year 1/.test(d.getElementById('dayLabel').textContent), d.getElementById('dayLabel').textContent);
+  d = await load(w, h, 'kn=1&npz');
+  check('old link #kn=1&npz still works', d.getElementById('o-kN').textContent.startsWith('1 ') && /NPZ/.test(d.getElementById('summary').textContent));
+  d = await load(w, h, 'present');
+  check('#present opens projector mode', d.body.classList.contains('present'));
+  W().location.hash = 'min'; await sleep(500);
+  check('hash change while open applies the settings', /minimum/.test(d.getElementById('summary').textContent) && !d.body.classList.contains('present'));
+  check('no JS errors after loading links', W().__errors.length === 0, W().__errors.join('; '));
+}
+
+(async () => {
+  try {
+    await suite(360, 740);
+    await suite(390, 844);
+    await suite(1366, 768);
+  } catch (e) { fail++; log('FAIL test script: ' + e.stack); }
+  log(`DONE ${pass} passed, ${fail} failed`);
+})();
+</script>
+</body>
+</html>
