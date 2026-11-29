@@ -65,11 +65,20 @@ async function suite(w, h) {
   check('CSV button raises no error', W().__errors.length === 0, W().__errors.join('; '));
   click(d.getElementById('t-q')); await sleep(300);
 
-  // every card: a guess, every run button
-  for (const card of d.querySelectorAll('#p-q .card')) {
+  // card order, Next buttons: every card but the last has one
+  const cards = [...d.querySelectorAll('#p-q .card')];
+  const order = 'q-npz q-lin q-graz q-2n q-min q-mum q-dt q-r q-sens';
+  check('cards in the order of the talk and the More questions', cards.map(c => c.id).join(' ') === order, cards.map(c => c.id).join(' '));
+  check('every card but the last has "Next question"', cards.every((c, i) => !!c.querySelector('.next') === (i < cards.length - 1)));
+  check('question 3 runs g_max 1.1 first', JSON.parse(d.querySelector('#q-graz .runs .run').dataset.set).g === 1.1);
+
+  // every card: a guess (if it has options), every run button
+  for (const card of cards) {
     const id = card.id, opts = card.querySelectorAll('.opt');
-    click(opts[0]);
-    check(`${id}: guess can be picked`, opts[0].getAttribute('aria-pressed') === 'true');
+    if (opts.length) {
+      click(opts[0]);
+      check(`${id}: guess can be picked`, opts[0].getAttribute('aria-pressed') === 'true');
+    }
     for (const b of card.querySelectorAll('.run')) {
       if (!visible(b)) continue;
       const wasHidden = card.querySelector('.ans').hidden;
@@ -81,13 +90,16 @@ async function suite(w, h) {
       const isRef = Object.keys(set).every(k => set[k] === { r: 0.1 }[k]);
       check(`${id}: "${b.textContent}" hash`, isRef ? /^#day=\d+$/.test(hashNow()) : hashNow().length > 9, hashNow());
     }
-    const right = opts[+card.dataset.answer], sa = card.querySelector('.showans');
-    check(`${id}: answer hidden before "Show the answer"`, card.querySelector('.ans').hidden && !right.classList.contains('right'));
+    const right = opts.length ? opts[+card.dataset.answer] : null, sa = card.querySelector('.showans');
+    if (opts.length) check(`${id}: data-answer points to an option`, !!right, card.dataset.answer);
+    const green = () => !!right && right.classList.contains('right');
+    check(`${id}: answer hidden before "Show the answer"`, card.querySelector('.ans').hidden && !green());
     click(sa); await sleep(150);
     check(`${id}: "Show the answer" shows it`, !card.querySelector('.ans').hidden && sa.textContent === 'Hide the answer');
-    check(`${id}: right option marked in green`, right.classList.contains('right') && !!right.querySelector('.ab'));
+    if (right) check(`${id}: right option marked in green`, green() && !!right.querySelector('.ab'));
+    else check(`${id}: no option marked without options`, !card.querySelector('.right'));
     click(sa); await sleep(150);
-    check(`${id}: "Hide the answer" hides it again`, card.querySelector('.ans').hidden && !right.classList.contains('right'));
+    check(`${id}: "Hide the answer" hides it again`, card.querySelector('.ans').hidden && !green());
     click(sa); await sleep(150);
     check(`${id}: no sideways scroll`, noSideScroll(d, w), d.documentElement.scrollWidth);
   }

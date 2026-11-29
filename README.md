@@ -48,6 +48,8 @@ Z = 0.3, D = 0, DIN = total − 0.8. RK4 with dt = 0.05 d unless changed on the 
   view, projector mode, hash links). It fails on any failed check or JS error.
 - `test/shots.sh`: headless Chromium screenshots at 360, 390, 768 and 1366 px, including the tabs,
   the P–Z view, projector mode and dark mode.
+- `test/tour.sh` + `test/tour.html`: the two phone screenshots (390 px, scale 2) of the tour slide
+  of the talk: the top of the page after card 1's run, and card 1. Copy them to `talk/figures/`.
 
 ```
 node test/compare.mjs

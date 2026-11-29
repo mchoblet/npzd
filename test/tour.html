@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NPZD simulator: tour screenshots</title>
+<!-- Used by bash web/test/tour.sh. Loads ../index.html in a 390 px wide, tall iframe and shifts it up so that the
+     browser window shows one region: ?mode=top (after card 1's Run NPZ: flowchart, day bar, chart, run bar, with the
+     reference run as faint lines) or ?mode=card (card 1 before any guess). Writes the region's height into #h. -->
+<style>html,body{margin:0;padding:0;overflow:hidden;background:#fff}iframe{border:0;display:block;width:390px;height:3400px}</style>
+</head>
+<body>
+<pre id="h" style="position:absolute;left:-9999px"></pre>
+<script>
+const mode = new URLSearchParams(location.search).get('mode') || 'top';
+const fr = document.createElement('iframe');
+fr.src = '../index.html';
+fr.addEventListener('load', () => {
+  const fw = fr.contentWindow, d = fr.contentDocument;
+  fw.requestAnimationFrame = cb => fw.setTimeout(() => cb(fw.performance.now()), 16);
+  setTimeout(() => {
+    if (mode === 'top') d.querySelector('#q-npz .runs .run').click();
+    setTimeout(() => {
+      let top, bot;
+      if (mode === 'top') { top = d.getElementById('diagramBox').getBoundingClientRect().top - 8; bot = d.getElementById('runbar').getBoundingClientRect().bottom + 4; }
+      else { const r = d.getElementById('q-npz').getBoundingClientRect(); top = r.top - 8; bot = r.bottom + 8; }
+      fr.style.marginTop = (-Math.round(top)) + 'px';
+      document.getElementById('h').textContent = Math.round(bot - top);
+    }, 600);
+  }, 400);
+});
+document.body.appendChild(fr);
+</script>
+</body>
+</html>
