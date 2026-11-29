@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>NPZD simulator</title>
-<meta name="description" content="An NPZD model you can change: nitrogen in four boxes of sea water over two years, with the parameters of the ULiège ecosystem modelling course.">
+<meta name="description" content="An NPZD model you can change: nitrogen moving between four boxes in one well-mixed body of water over two years, with the parameters of the ULiège ecosystem modelling course.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='7' height='7' rx='1.5' fill='%231f6cb0'/%3E%3Crect x='9' width='7' height='7' rx='1.5' fill='%234d8b50'/%3E%3Crect x='9' y='9' width='7' height='7' rx='1.5' fill='%23e3a165'/%3E%3Crect y='9' width='7' height='7' rx='1.5' fill='%23813c0b'/%3E%3C/svg%3E">
 <style>
 /* VOICE work: a teaching tool for colleagues, calm and exact
@@ -24,7 +24,7 @@ a{color:var(--acc)}
 [hidden]{display:none!important}
 .wrap{max-width:1320px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 header{padding-block:16px 0}
-h1{font-size:clamp(24px,3.2vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;font-weight:750}
+h1{font-size:clamp(24px,3.2vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;font-weight:750;text-wrap:balance}
 .lede{margin:0;color:var(--ink2);max-width:72ch}
 @media (max-width:599px){.wide{display:none}}
 @media (min-width:600px){.narrow{display:none}}
@@ -49,11 +49,40 @@ header{order:0}#diagramBox{order:1}#chartBox{order:2}#runbar{order:3}#tabs{order
 .left,.right,#navbar{display:block}
 .left{position:sticky;top:0;padding-top:10px}
 #navbar{position:sticky;top:0;z-index:3;background:var(--bg);padding-top:10px;margin-top:14px}
-#dg{height:clamp(240px,35vh,420px)}
+#dg{height:clamp(300px,38vh,420px)}
 #ch,#pp{height:clamp(160px,26vh,330px)}
+h1{text-wrap:balance}
+.lede,.sub,.fighead,.summary,.card p,.about p{text-wrap:pretty}
 #chartBox{position:static;border-bottom:0;padding:0;margin-top:6px}
 .daybar{margin-top:4px}
 }
+/* desktop: the flowchart keeps room for its labels between the box rows (300 px while the labels take two
+   lines, below about 1300 px; 270 px above); short windows (a laptop browser, Windows scaling) tighten the
+   strips around the figures; large screens use more width, with the text column at about 70 characters */
+@media (min-width:1300px){#dg{height:clamp(270px,36vh,420px)}}
+@media (min-width:960px) and (max-height:760px){
+.left{padding-top:4px}
+#diagramBox>.fighead{font-size:13px}
+.self{margin:4px 0 2px;min-height:calc(3em + 12px);padding:6px 10px;font-size:14px}
+#play{min-height:40px}
+#ch,#pp{height:clamp(150px,25vh,330px)}
+header{padding-top:10px}
+}
+@media (min-width:1600px){
+.wrap{max-width:1760px}
+.app{grid-template-columns:minmax(0,1fr) minmax(0,40rem);column-gap:56px}
+#dg{height:clamp(270px,38vh,500px)}
+#ch,#pp{height:clamp(160px,30vh,440px)}
+}
+@media (hover:hover){
+.chip:not(:disabled):hover,.opt:hover{border-color:var(--ink2)}
+.btn.run:not(:disabled):hover:not([aria-pressed=true]){background:var(--acc2)}
+.seg button:hover:not([aria-pressed=true]){color:var(--ink)}
+.lnk:hover{text-decoration-thickness:2px}
+.ar:hover .an{fill:var(--acc);text-decoration:underline}
+}
+.ar:focus-visible .an,.ar:focus-visible .av{fill:var(--acc);text-decoration:underline}
+.ar:focus-visible line:first-of-type{stroke:var(--acc)!important}
 .fighead{margin:0 0 2px;font-size:14px;line-height:1.35;color:var(--ink2)}
 .fighead b{color:var(--ink);font-weight:650}
 .chhead{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;margin-bottom:2px}
@@ -87,15 +116,21 @@ button{font:inherit;color:inherit}
 .daybar{display:flex;align-items:center;gap:12px}
 .daybar input{flex:1}
 #play{width:48px;padding:0;display:grid;place-items:center;flex:none}
-#dayLabel{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right;min-width:8.6em}
-.self{margin:6px 0 4px;min-height:2.9em;padding:8px 10px;border-radius:8px;background:var(--acc2);font-size:15px}
-.self .lnk{margin-left:6px;font-size:14px}
-@media (max-width:959px){.self{display:none}.tapped .self{display:block}}
+#dayLabel{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right;width:10.7em;flex:none}
+svg .dd{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:599px){#dayLabel{display:none}}
+.self{margin:6px 0 4px;min-height:calc(3em + 16px);padding:8px 10px;border-radius:8px;background:var(--acc2);font-size:15px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.self .sf{flex:1 1 18em}
+.self .sa{margin-left:auto;display:flex;gap:16px;white-space:nowrap}
+.self .lnk{font-size:14px}
+@media (max-width:959px){.self{display:none}.tapped .self{display:flex}}
 .chips,.cmprow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #runbar{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
 .cmprow .sp{flex:1 1 0}
 .chip{min-height:38px;padding:4px 12px;border-radius:19px;border:1px solid var(--rule);background:var(--bg);display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer}
 .chip i{width:16px;height:4px;border-radius:2px;display:inline-block;flex:none}
+.chip span{text-align:left;line-height:1.3}
+.chip sub,.opt sub{line-height:0}
 @media (max-width:599px){.chip{padding:2px 9px;gap:6px}.chip i{width:12px}.cmprow .btn.sm{padding:4px 10px}}
 .chip[aria-pressed=false]{opacity:.55;text-decoration:line-through}
 .chip:disabled{opacity:.5;cursor:default;text-decoration:none}
@@ -120,10 +155,10 @@ svg text.warn{fill:var(--warn);font-size:15px;font-weight:700}
 .card p{margin:2px 0 10px}
 .guess{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
 .gl{font-size:14px;color:var(--ink2);margin-right:2px}
-.opt{min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid var(--rule);background:var(--bg);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.opt{min-height:36px;padding:7px 12px;border-radius:18px;border:1px solid var(--rule);background:var(--bg);font-size:14px;line-height:20px;cursor:pointer;display:inline-block}
 .opt[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--acc2)}
 .opt.right{border-color:var(--acc)}
-.opt .ab{font-size:11px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
+.opt .ab{margin-left:6px;font-size:11px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
 .runs{display:flex;flex-wrap:wrap;gap:8px}
 .ans{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
 .ans p{margin:0}
@@ -150,7 +185,6 @@ svg text.warn{fill:var(--warn);font-size:15px;font-weight:700}
 .sl output{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
 .slf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px}
 .slf .hint{flex:1 1 16em}
-.slf .lnk{font-size:14px;margin-left:auto}
 .sym{font-weight:400;color:var(--ink2);font-style:italic}
 .trk{position:relative}
 .tick{position:absolute;bottom:3px;left:calc(13px + (100% - 26px) * var(--x));width:2px;height:9px;margin-left:-1px;background:var(--ink2);pointer-events:none}
@@ -178,6 +212,7 @@ th:first-child,td:first-child{text-align:left}
 .about p{margin:0 0 10px;max-width:72ch}
 footer{padding-block:12px 28px;color:var(--ink2);font-size:14px;border-top:1px solid var(--rule)}
 footer .lnk{font-size:14px}
+.eqs{margin-top:6px}.eqr{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2px 7px;min-width:0}.eq{display:flex;align-items:flex-start;gap:2px 7px;margin:8px 0;padding:4px 0 4px 10px;border-left:4px solid var(--rule)}.eqh{flex:none;font-weight:700;white-space:nowrap;line-height:1.7}.eqo{flex:none;line-height:1.7;font-weight:700}.eqno{line-height:1.7;color:var(--ink2)}.eqi{display:inline-flex;align-items:flex-start;gap:7px}.eqt{display:inline-flex;flex-direction:column;align-items:center;cursor:pointer}.eqx{white-space:nowrap;line-height:1.7;padding:0 3px;border-bottom:1.5px solid var(--ink2);border-radius:4px 4px 0 0}.eql{font-size:12px;line-height:1.4;color:var(--ink2);white-space:nowrap}.eqt.hl .eqx{background:var(--acc2);border-bottom-color:var(--acc)}.eqt.hl .eql{color:var(--acc);font-weight:700}.eqn{margin:4px 0;font-size:14px;color:var(--ink2)}.eqn .nw{white-space:nowrap}
 /* projector mode (#present or the P key): bigger type, wider figures */
 body.present{font-size:18px}
 body.present .lede{display:none}
@@ -196,8 +231,8 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 <main class="app">
 <div class="left">
 <section id="diagramBox" aria-label="Flowchart of the model on the chosen day">
-<p class="fighead"><b id="dgday"></b>. Stocks in mmol N m⁻³ (box fill: share of total N), flows in mmol N m⁻³ d⁻¹.<span class="ph"> Tap an arrow for its formula.</span></p>
-<div class="fig" id="dg"><svg id="dgs" role="img" aria-label="NPZD flowchart: boxes filled by their stock, arrows as wide as their flow"></svg></div>
+<p class="fighead">Stocks in mmol N m⁻³ (box fill: share of total N) and rates in mmol N m⁻³ d⁻¹ on the day shown.<span class="ph"> Tap a rate for its formula.</span></p>
+<div class="fig" id="dg"><svg id="dgs" role="img" aria-label="NPZD flowchart: boxes filled by their stock, arrows (rates) as wide as the rate"></svg></div>
 <div id="selF" class="self" aria-live="polite"></div>
 <div class="daybar">
 <button id="play" class="btn" type="button" aria-label="Play the two years"></button>
@@ -215,8 +250,8 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 </div>
 <div class="right">
 <header>
-<h1>An NPZD model in one box of sea water</h1>
-<p class="lede"><span class="narrow">Two years of nitrogen moving between four boxes of sea water. Change an arrow, and the model reruns.</span><span class="wide">Nitrogen moves between dissolved inorganic nitrogen (DIN: mainly nitrate and ammonium), phytoplankton, zooplankton and detritus. Arrow widths show the flows on the chosen day, and every change reruns two years.</span></p>
+<h1>An NPZD model in one box of water</h1>
+<p class="lede"><span class="narrow">Two years of nitrogen moving between four boxes: DIN (the N of NPZD), P, Z and D. Change one of the arrows (rates), and the model reruns.</span><span class="wide">Nitrogen moves between dissolved inorganic nitrogen (DIN, the N of NPZD: mainly nitrate and ammonium), phytoplankton, zooplankton and detritus. The arrows (rates) are as wide as the rate on the chosen day, and every change reruns two years.</span></p>
 </header>
 <div id="navbar">
 <div id="runbar">
@@ -226,7 +261,7 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 </div>
 <div id="tabs" role="tablist" aria-label="Sections">
 <button type="button" role="tab" id="t-q" aria-controls="p-q" aria-selected="true">Questions</button>
-<button type="button" role="tab" id="t-arrows" aria-controls="p-arrows" aria-selected="false" tabindex="-1">Arrows</button>
+<button type="button" role="tab" id="t-arrows" aria-controls="p-arrows" aria-selected="false" tabindex="-1">Rates</button>
 <button type="button" role="tab" id="t-budget" aria-controls="p-budget" aria-selected="false" tabindex="-1">Budget</button>
 <button type="button" role="tab" id="t-about" aria-controls="p-about" aria-selected="false" tabindex="-1">About</button>
 </div>
@@ -234,54 +269,61 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 
 <section id="p-q" class="panel" role="tabpanel" aria-labelledby="t-q">
 <h2>From the talk</h2>
-<p class="sub">Each question starts from the reference run, which uses the parameters of the ULiège course model. Pick a guess if you like, then run. The faint lines show the run you compare with.</p>
+<p class="sub">Each question changes one thing in the reference run. Look at the equation first (all of them are in the Budget tab), make a guess, then run. The faint lines show the run you compare with.</p>
 <article class="card" id="q-npz" data-answer="2" data-arrow="mi">
 <h3 tabindex="-1">Remove the detritus box <span class="tag">talk question 1</span></h3>
 <p>Light still follows the seasons. In the NPZ model, faeces and dead zooplankton return to DIN at once. What does phytoplankton (P) do over a year?</p>
+<p class="hint">Look at dZ/dt: how large can Z get with m·Z², and how much of a large P can it eat per day?</p>
 <div class="guess" role="group" aria-label="Your guess"><span class="gl">Your guess:</span><button type="button" class="opt" aria-pressed="false">a seasonal bloom</button><button type="button" class="opt" aria-pressed="false">a bloom, then collapse</button><button type="button" class="opt" aria-pressed="false">something else</button></div>
 <div class="runs"><button class="btn run" type="button" data-set='{"npzd":false}'>Run NPZ</button></div>
-<div class="ans" hidden><p class="msg">Adding a detritus box turns an almost flat line into a seasonal cycle.</p><p>Without it, P stays between 11.1 and 13.6 mmol N m⁻³ in year 2, with a small summer bump. Zooplankton level off near 1.4: their grazing is saturated (it no longer grows with P), and quadratic mortality caps them below 1.5. They eat only about a tenth of P per day, so phytoplankton take up DIN until little is left and hold about four fifths of the nitrogen.</p><p>With the detritus box (faint lines), grazers eat about a quarter of P per day and keep it between 0.4 and 4.3. Nitrogen waits in detritus (a fifth of the total on average) before it returns, and the seasonal light shows in P.</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
+<div class="ans" hidden><p class="msg">Adding a detritus box turns an almost flat line into a seasonal cycle.</p><p>Without it, P stays between 11.1 and 13.6 mmol N m⁻³ in year 2: above 13 from 6 February to 10 November and a little lower around the turn of the year, with no bloom. Zooplankton level off near 1.4: their grazing is saturated (it no longer grows with P), and quadratic mortality caps them below 1.5. They eat only about a tenth of P per day, so phytoplankton take up DIN until little is left and hold about four fifths of the nitrogen.</p><p>With the detritus box (faint lines), grazers eat about a quarter of P per day and keep it between 0.4 and 4.3. Nitrogen waits in detritus (a fifth of the total on average) before it returns, and the seasonal light shows in P.</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
 </article>
 <article class="card" id="q-lin" data-answer="2" data-arrow="mo">
 <h3 tabindex="-1">Zooplankton die at a fixed rate <span class="tag">talk question 2</span></h3>
-<p>Zooplankton now die at 0.33 d⁻¹ however many there are: m·Z instead of m·Z². In the reference run, mortality divided by the zooplankton stock also averages 0.33 d⁻¹. What does the year look like?</p>
+<p>Zooplankton now die at 0.33 d⁻¹ however many there are: m·Z instead of m·Z². In the reference run, the year-2 mortality divided by the year-2 zooplankton stock is also 0.33 d⁻¹. What does the year look like?</p>
+<p class="hint">Look at dZ/dt with m·Z: Z grows when (1 − p<sub>f</sub>)·g<sub>max</sub>·P/(P + k<sub>P</sub>) exceeds e + m. Which value of P does that fix, and what still limits Z?</p>
 <div class="guess" role="group" aria-label="Your guess"><span class="gl">Your guess:</span><button type="button" class="opt" aria-pressed="false">about the same</button><button type="button" class="opt" aria-pressed="false">with a bigger bloom</button><button type="button" class="opt" aria-pressed="false">different</button></div>
 <div class="runs"><button class="btn run" type="button" data-set='{"quad":false}'>Run m·Z</button></div>
-<div class="ans" hidden><p class="msg">With linear mortality the same model booms and busts.</p><p>P and Z boom and bust every 81 to 85 days. At each peak P holds almost all the nitrogen (15.8 mmol N m⁻³); between peaks P falls below 0.001 and Z to 2×10⁻⁶. With m·Z², a crowded zooplankton stock dies faster, and that damps the cycle. The quadratic term is a closure, like the whitecapping term S<sub>ds</sub> in a wave model: it stands for the predators the model leaves out, and its form is chosen and then tuned.</p><p>In the P–Z plane the cycles are loops. With dt = 0.01 d they stay the same, so they come from the equations and not from the solver.</p><div class="runs"><button type="button" class="btn sm" data-view="pz">Show the P–Z plane</button><button class="btn run sm" type="button" data-set='{"quad":false,"dt":0.01}' data-ghost='{"quad":false}'>Run m·Z with dt = 0.01 d</button></div><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
+<div class="ans" hidden><p class="msg">With linear mortality the same model booms and busts.</p><p>P and Z boom and bust every 81 to 85 days. At each peak P holds almost all the nitrogen (15.8 mmol N m⁻³); between peaks P falls below 0.001 and Z to 2×10⁻⁶. With m·Z², a crowded zooplankton stock dies faster, and that damps the cycle. The quadratic term is a closure: it stands for the predators the model leaves out, and its form is chosen and then tuned.</p><p>In the P–Z plane the cycles are loops. With dt = 0.01 d they stay the same, so they come from the equations and not from the solver.</p><div class="runs"><button type="button" class="btn sm" data-view="pz">Show the P–Z plane</button><button class="btn run sm" type="button" data-set='{"quad":false,"dt":0.01}' data-ghost='{"quad":false}'>Run m·Z with dt = 0.01 d</button></div><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
 </article>
 <article class="card" id="q-graz" data-answer="2" data-arrow="gr">
 <h3 tabindex="-1">Change grazing by 10 % <span class="tag">after talk question 3</span></h3>
 <p>The maximum grazing rate g<sub>max</sub> is 1.0 d⁻¹ in the reference run. Does the spring bloom move if it is 10 % lower or higher?</p>
+<p class="hint">Look at dP/dt divided by P in spring: growth minus grazing. How large is each term, and how large is their difference?</p>
 <div class="guess" role="group" aria-label="Your guess"><span class="gl">Your guess:</span><button type="button" class="opt" aria-pressed="false">it hardly moves</button><button type="button" class="opt" aria-pressed="false">by a few days</button><button type="button" class="opt" aria-pressed="false">by weeks or more</button></div>
 <div class="runs"><button class="btn run" type="button" data-set='{"g":0.9}'>g<sub>max</sub> = 0.9 d⁻¹</button><button class="btn run" type="button" data-set='{"g":1.1}'>1.1 d⁻¹</button></div>
-<div class="ans" hidden><p class="msg">A 10 % change in grazing moves the bloom by almost three months, or removes it.</p><p>At 0.9 d⁻¹ the bloom peaks on 16 March at 7.6 mmol N m⁻³ (reference run: 11 June, 4.3). At 1.1 d⁻¹ there is no bloom: P stays between 0.29 and 0.71. From January to April, uptake and grazing each remove 0.2 to 0.3 of P per day and differ by only 0.01 d⁻¹, so a 10 % change in one rate moves or removes the bloom.</p><p>In a 3-D model, vertical mixing shifts the bloom too. A bloom date alone cannot tell a wrong biological rate from wrong physics.</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
+<div class="ans" hidden><p class="msg">A 10 % change in grazing moves the bloom by almost three months, or removes it.</p><p>At 0.9 d⁻¹ the bloom peaks on 16 March at 7.6 mmol N m⁻³ (reference run: 11 June, 4.3). At 1.1 d⁻¹ there is no bloom: P stays between 0.29 and 0.71. From January to April, growth adds 0.18 to 0.33 of P per day and grazing removes 0.17 to 0.31: growth wins by only 0.01 to 0.02 d⁻¹. A 10 % change in g<sub>max</sub> changes grazing by 0.02 to 0.03 d⁻¹, more than this margin, so it moves or removes the bloom.</p><p>In a 3-D model, vertical mixing shifts the bloom too. A bloom date alone cannot tell a wrong biological rate from wrong physics.</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
 </article>
 
 <h2>More questions</h2>
 <article class="card" id="q-sens" data-answer="1" data-arrow="gr">
 <h3 tabindex="-1">Which parameter moves the bloom most?</h3>
 <p>The button runs the reference model 20 more times: each of its ten parameters 10 % lower and 10 % higher. Which one moves the year-2 peak of P furthest?</p>
+<p class="hint">Look at the same spring balance of dP/dt: which parameter changes the grazing term most directly?</p>
 <div class="guess" role="group" aria-label="Your guess"><span class="gl">Your guess:</span><button type="button" class="opt" aria-pressed="false">μ<sub>max</sub> (uptake)</button><button type="button" class="opt" aria-pressed="false">g<sub>max</sub> (grazing)</button><button type="button" class="opt" aria-pressed="false">k<sub>I</sub> (light)</button><button type="button" class="opt" aria-pressed="false">r (mineralisation)</button></div>
 <div class="runs"><button class="btn run" type="button" data-set='{"g":0.9}' data-sens="1">Run all 20</button></div>
-<div class="ans" hidden><p class="msg">g<sub>max</sub> moves the bloom most: 87 days earlier when it is 10 % lower. Each of the others moves it by at least two weeks in one direction.</p><div class="scroll"><table id="senstab"></table></div><p>Peak of P in year 2: date, days from the reference peak on 11 June, and height in mmol N m⁻³. Six of the ten parameters (g<sub>max</sub>, μ<sub>max</sub>, m, k<sub>P</sub>, k<sub>DIN</sub> and p<sub>f</sub>) move the peak by more than a month. An earlier peak is always higher and a later one lower: with μ<sub>max</sub> 10 % lower, P peaks at 1.0 instead of 4.3. In spring, growth and grazing differ by only 0.01 d⁻¹, so every parameter that tips this balance moves the bloom. The chart shows g<sub>max</sub> = 0.9 d⁻¹.</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
+<div class="ans" hidden><p class="msg">g<sub>max</sub> moves the bloom most: 87 days earlier when it is 10 % lower, and no bloom at all when it is 10 % higher. Each of the others moves it by at least two weeks in one direction.</p><div class="scroll"><table id="senstab"></table></div><p>Bloom peak of P in year 2: date, days from the reference peak on 11 June, and height in mmol N m⁻³. A maximum counts as a bloom peak when P is at least 15 % lower somewhere in the month before it and in the month after it; otherwise the cell says “no bloom” and gives the highest P of year 2. Six of the ten parameters (g<sub>max</sub>, μ<sub>max</sub>, m, k<sub>P</sub>, k<sub>DIN</sub> and p<sub>f</sub>) move the peak by more than a month. Seven of the 20 runs have no bloom: g<sub>max</sub> higher, or μ<sub>max</sub>, m, k<sub>P</sub>, p<sub>f</sub>, e or total N lower, all changes that strengthen grazing or weaken growth; P then stays below 1.7. An earlier peak is always higher and a later one lower: with k<sub>DIN</sub> 10 % higher, P peaks on 26 July at 2.6 instead of 4.3. In spring, growth beats grazing by only 0.01 to 0.02 d⁻¹, so every parameter that tips this balance moves the bloom. The chart shows g<sub>max</sub> = 0.9 d⁻¹.</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
 </article>
 <article class="card" id="q-r" data-answer="2" data-arrow="mi">
 <h3 tabindex="-1">Recycle detritus faster or slower</h3>
 <p>Detritus returns to DIN at the mineralisation rate r (reference run: 0.1 d⁻¹). Which rate gives back the NPZ result?</p>
+<p class="hint">Look at dD/dt: D settles where faeces plus mortality equal r·D. How much nitrogen does that park in D for each r, compared with the 15.8 in total?</p>
 <div class="guess" role="group" aria-label="Your guess"><span class="gl">Your guess:</span><button type="button" class="opt" aria-pressed="false">0.05 d⁻¹</button><button type="button" class="opt" aria-pressed="false">0.3 d⁻¹</button><button type="button" class="opt" aria-pressed="false">1 d⁻¹</button></div>
 <div class="runs"><button class="btn run" type="button" data-set='{"r":0.05}' data-ghost="prev">0.05 d⁻¹</button><button class="btn run" type="button" data-set='{"r":0.1}' data-ghost="prev">0.1</button><button class="btn run" type="button" data-set='{"r":0.3}' data-ghost="prev">0.3</button><button class="btn run" type="button" data-set='{"r":1}' data-ghost="prev">1</button></div>
-<div class="ans" hidden><p class="msg">Of the four rates, only 1 d⁻¹ gives back the NPZ result.</p><p>At 1 d⁻¹ detritus is recycled within about a day and holds only 1.1 mmol N m⁻³. P stays between 8.5 and 12.4 all year, close to NPZ (11.1 to 13.6). At 0.05 d⁻¹ DIN stays above 8 and P below 1.2. The seasonal bloom needs a rate in between: P peaks at 4.3 on 11 June with 0.1 d⁻¹ and at 9.9 on 11 May with 0.3 d⁻¹. The faint lines show the rate you ran before.</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
+<div class="ans" hidden><p class="msg">Of the four rates, only 1 d⁻¹ gives back the NPZ result.</p><p>At 1 d⁻¹ detritus is recycled within about a day and holds only 1.1 mmol N m⁻³. P stays between 8.5 and 12.4 all year, close to NPZ (11.1 to 13.6). At 0.05 d⁻¹ DIN stays above 8 and P below 1.2. A bloom needs a rate in between. With 0.1 d⁻¹ P peaks at 4.3 on 11 June. With 0.3 d⁻¹ P rises in late April to 9.9 and stays above 9 from 7 May to 29 October, with no single peak: high and nearly constant in summer as in NPZ, but low in winter. The faint lines show the rate you ran before.</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
 </article>
 <article class="card" id="q-min" data-answer="1" data-arrow="up">
 <h3 tabindex="-1">Combine light and nutrient limitation differently</h3>
 <p>f<sub>I</sub> and f<sub>DIN</sub> are the light and DIN limitations, each between 0 and 1. Growth now uses only the scarcer resource, min(f<sub>I</sub>, f<sub>DIN</sub>) (Liebig’s law of the minimum), instead of the product f<sub>I</sub>·f<sub>DIN</sub>. Does the bloom move?</p>
+<p class="hint">Compare μ<sub>max</sub>·min(f<sub>I</sub>, f<sub>DIN</sub>) with μ<sub>max</sub>·f<sub>I</sub>·f<sub>DIN</sub> in winter, when DIN is high, and set the difference against the spring margin of growth over grazing.</p>
 <div class="guess" role="group" aria-label="Your guess"><span class="gl">Your guess:</span><button type="button" class="opt" aria-pressed="false">no</button><button type="button" class="opt" aria-pressed="false">earlier</button><button type="button" class="opt" aria-pressed="false">later</button></div>
 <div class="runs"><button class="btn run" type="button" data-set='{"law":"min"}'>Run with the minimum</button></div>
-<div class="ans" hidden><p class="msg">With the minimum, the bloom comes about three months earlier.</p><p>The bloom peaks on 7 March at 6.4 mmol N m⁻³ instead of 11 June at 4.3. In winter DIN is plentiful (f<sub>DIN</sub> ≈ 0.8) and light limits growth, so the minimum is f<sub>I</sub>, about 20 % more than the product. In the reference run growth beats grazing by only 0.01 d⁻¹ in spring; with the minimum the margin reaches 0.1 d⁻¹, and the bloom starts three months earlier. Both rules appear in published models (Soetaert &amp; Herman 2009, section 2.5.4).</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
+<div class="ans" hidden><p class="msg">With the minimum, the bloom comes about three months earlier.</p><p>The bloom peaks on 7 March at 6.4 mmol N m⁻³ instead of 11 June at 4.3. In winter DIN is plentiful (f<sub>DIN</sub> ≈ 0.8) and light limits growth, so the minimum is f<sub>I</sub>, about 20 % more than the product. On 15 January of the reference run that adds 0.04 d⁻¹ to growth, more than twice the 0.01 to 0.02 d⁻¹ by which growth beats grazing from January to April. With the minimum the margin reaches 0.12 d⁻¹ at the end of February, and the bloom peaks three months earlier. Both rules appear in published models (Soetaert &amp; Herman 2009, section 2.5.4).</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
 </article>
 <article class="card" id="q-2n" data-answer="2">
 <h3 tabindex="-1">Double the nitrogen</h3>
 <p>Total nitrogen goes from 15.8 to 31.6 mmol N m⁻³. What happens to the spring bloom?</p>
+<p class="hint">Look at dZ/dt: how large can Z get with m·Z²?</p>
 <div class="guess" role="group" aria-label="Your guess"><span class="gl">Your guess:</span><button type="button" class="opt" aria-pressed="false">a bigger bloom</button><button type="button" class="opt" aria-pressed="false">about the same</button><button type="button" class="opt" aria-pressed="false">no bloom</button></div>
 <div class="runs"><button class="btn run" type="button" data-set='{"totN":31.6}'>Run with 31.6</button></div>
 <div class="ans" hidden><p class="msg">Doubling the nitrogen removes the spring bloom.</p><p>P stays between 16.5 and 17.7 all year. Zooplankton stay near 1.4, because with quadratic mortality they can never exceed 1.5 mmol N m⁻³, where their best growth, (1 − p<sub>f</sub>)·g<sub>max</sub> − e = 0.6 d⁻¹, equals the death rate 0.4·Z. So the grazers cannot follow the extra phytoplankton. The switch is sharp: with 24 mmol N m⁻³ there is still a bloom, with 26 there is none.</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
@@ -289,6 +331,7 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 <article class="card" id="q-const" data-answer="0" data-arrow="up">
 <h3 tabindex="-1">Switch off the seasons</h3>
 <p>Light is now constant at its yearly mean, 540 µmol photons m⁻² s⁻¹. Do NPZ and NPZD still differ?</p>
+<p class="hint">Without seasons each run settles to a steady state. Set dD/dt = 0 in the equations: what does the detritus box still change?</p>
 <div class="guess" role="group" aria-label="Your guess"><span class="gl">Your guess:</span><button type="button" class="opt" aria-pressed="false">yes</button><button type="button" class="opt" aria-pressed="false">no</button></div>
 <div class="runs"><button class="btn run" type="button" data-set='{"light":"const"}' data-ghost='{"light":"const","npzd":false}'>Run both with constant light</button></div>
 <div class="ans" hidden><p class="msg">Without seasons, NPZ and NPZD still settle at different levels of P.</p><p>Both settle within the first year: P stays at 13.5 mmol N m⁻³ in NPZ (faint line) and at 1.0 in NPZD. The boxes alone set this difference; with seasonal light, P in NPZD then swings between 0.4 and 4.3.</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
@@ -296,6 +339,7 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 <article class="card" id="q-dt" data-answer="1" data-arrow="mo">
 <h3 tabindex="-1">Take a long time step</h3>
 <p>The m·Z run again, with RK4 and a time step of 1 day instead of 0.05 d. Total nitrogen is conserved to round-off. Is the run right?</p>
+<p class="hint">Compare the time step with the fastest time scale of the run, and ask what a conserved total can detect.</p>
 <div class="guess" role="group" aria-label="Your guess"><span class="gl">Your guess:</span><button type="button" class="opt" aria-pressed="false">yes, total N is exact</button><button type="button" class="opt" aria-pressed="false">no</button></div>
 <div class="runs"><button class="btn run" type="button" data-set='{"quad":false,"dt":1}' data-ghost='{"quad":false}'>Run with dt = 1 d</button></div>
 <div class="ans" hidden><p class="msg">With dt = 1 d total N is still exact, but the period of the cycle is wrong.</p><p>The booms now come every 61 to 70 days instead of every 81 to 85 (faint lines), and the page warns from 28 January. Total N still stays at 15.8: each step moves nitrogen between boxes without creating or losing any, whatever the time step. A conserved total cannot tell you whether the time step is short enough.</p><p class="stale" hidden>The settings have changed since this run.</p></div>
@@ -303,15 +347,18 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 </section>
 
 <section id="p-arrows" class="panel" role="tabpanel" aria-labelledby="t-arrows" hidden>
-<h2>Change the arrows</h2>
-<p class="sub">Uptake and grazing are a maximum rate × the box that takes up or eats × a limitation between 0 and 1. The other flows are a rate × a stock (faeces: a share of grazing). The formulas show the numbers of the chosen day, in mmol N m⁻³ d⁻¹. Ticks under the sliders mark the course values.</p>
+<h2>Change the rates</h2>
+<p class="sub">Uptake and grazing are a maximum rate × the box that takes up or eats × a limitation between 0 and 1. The other rates are a rate constant × a stock (faeces: a share of grazing). The formulas show the numbers of the chosen day, in mmol N m⁻³ d⁻¹. Ticks under the sliders mark the values of the reference run.</p>
 <div id="groups"></div>
 </section>
 
 <section id="p-budget" class="panel" role="tabpanel" aria-labelledby="t-budget" hidden>
 <h2>The nitrogen budget</h2>
-<p class="sub">Every arrow leaves one box and enters another, so the four balances add up to zero and total N stays constant. Balances on <span id="bday"></span>, in mmol N m⁻³ d⁻¹.</p>
+<p class="sub">Every rate takes nitrogen out of one box and puts it into another, so the four balances add up to zero and total N stays constant. Balances on <span id="bday"></span>, in mmol N m⁻³ d⁻¹.</p>
 <ul id="blist" class="bal"></ul>
+<h3 class="mt">The equations of this run</h3>
+<p class="sub">DIN, P, Z and D in mmol N m⁻³, t in days, every term in mmol N m⁻³ d⁻¹. Each term is named under it: it appears with − in the box it leaves and with + in the box it enters. Tap or point at a term to mark it in every equation.</p>
+<div id="eqs" class="eqs"></div>
 <h3 class="mt">Year 2 by month</h3>
 <p class="sub">Values on the 15th of each month, mmol N m⁻³.</p>
 <div class="scroll"><table id="mtab"></table></div>
@@ -320,15 +367,15 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 
 <section id="p-about" class="panel about" role="tabpanel" aria-labelledby="t-about" hidden>
 <h2>About this model</h2>
-<p>A tracer in the sea follows ∂C/∂t = transport + SMS(C), where SMS (sources minus sinks) is the biology. This page is the SMS term alone, in one well-mixed box of sea water: no transport, no depth, no mixed layer, no sinking, no temperature. Light is the only forcing, PAR = 540 + 440 sin(2πt/365 − 1.4) µmol photons m⁻² s⁻¹, highest on 22 June (PAR is photosynthetically available radiation).</p>
+<p>A tracer in the sea follows ∂C/∂t = transport + SMS(C), where SMS (sources minus sinks) is the biology. This page is the SMS term alone, in one well-mixed box of water: no transport, no depth, no mixed layer, no sinking, no temperature. Light is the only forcing, PAR = 540 + 440 sin(2πt/365 − 1.4) µmol photons m⁻² s⁻¹, highest on 22 June (PAR is photosynthetically available radiation).</p>
 <p>Each run starts on 1 January with P = 0.5, Z = 0.3, D = 0 and DIN = total − 0.8 mmol N m⁻³, and covers two years with fourth-order Runge–Kutta (RK4) and dt = 0.05 d. Year 1 is spin-up from this start; the summary under the chart and the monthly table use year 2.</p>
-<p>In the flowchart the fill of a box is its share of total N on the chosen day, and the width of an arrow is its flow. Tap an arrow for its formula with that day’s numbers.</p>
+<p>In the flowchart the fill of a box is its share of total N on the chosen day, and the width of an arrow is its rate. Tap a rate for its formula with that day’s numbers.</p>
 <p>Equations and parameters come from the NPZD exercise of the course Introduction to Marine Ecosystem Modelling (University of Liège, 2025), after Soetaert &amp; Herman (2009), A Practical Guide to Ecological Modelling, section 2.9.1.</p>
-<p>Made by Mathurin Choblet (Hereon) for a talk on 30 November 2026. Source and tests: <a href="https://github.com/mchoblet/npzd">github.com/mchoblet/npzd</a>. For a projector, add #present to the address or press P.</p>
+<p>Made by Mathurin Choblet (Hereon) with Claude Code (Anthropic) for a talk on 30 November 2026. Source and tests: <a href="https://github.com/mchoblet/npzd">github.com/mchoblet/npzd</a>. For a projector, add #present to the address or press P.</p>
 </section>
 </div>
 </main>
-<footer>Mathurin Choblet, Hereon, November 2026. The model runs in your browser; nothing is sent anywhere. <button type="button" class="lnk" id="presentBtn">Projector mode</button></footer>
+<footer>Mathurin Choblet, Hereon, November 2026, built with Claude Code. The model runs in your browser; nothing is sent anywhere. <button type="button" class="lnk" id="presentBtn">Projector mode</button></footer>
 </div>
 <script>
 // MODEL START
@@ -511,8 +558,9 @@ const narrow = window.matchMedia('(max-width: 959px)');
 const coarse = window.matchMedia('(pointer: coarse)');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const smooth = () => (reduce.matches ? 'auto' : 'smooth');
-// Projector mode scales the figures (text and lines) by up to 1.3, as far as the flowchart keeps 300 px of height.
-function zoom() { return ui.present ? Math.max(1, Math.min(1.3, $('dg').clientHeight / 300)) : 1; }
+// Projector mode scales the figures (text and lines) by up to 1.3, a large screen (1600 px wide or more) by up
+// to 1.15, as far as the flowchart keeps 300 px of height.
+function zoom() { const k = ui.present ? 1.3 : innerWidth >= 1600 ? 1.15 : 1; return Math.max(1, Math.min(k, $('dg').clientHeight / 300)); }
 
 function run(p) { const R = M.simulate(p); R.p = Object.assign({}, p); R.s = M.summary(R); return R; }
 
@@ -529,7 +577,17 @@ function nf(x) {
   else s = x.toExponential(0).replace(/e([+-]\d+)/, (m, e) => '×10<sup>' + (+e) + '</sup>');
   return s.replace('-', '−');
 }
-function nfs(x) { const a = Math.abs(x); return a > 0 && a < 0.01 ? (x > 0 ? '<0.01' : '>−0.01') : nf(x); } // svg text
+const NF = nf; // formulaRows can swap in a fixed format
+// fixed decimals for values that change every day (flowchart, formula strip), so the text keeps its width
+function nfd(x) {
+  if (!isFinite(x)) return 'n/a';
+  const a = Math.abs(x);
+  if (a < 0.005) return '0.00';
+  return x.toFixed(a < 10 ? 2 : a < 100 ? 1 : 0).replace('-', '−');
+}
+// width of svg text (13 px, the flowchart font), for labels whose name must not move when the value changes
+const tctx = document.createElement('canvas').getContext('2d'), TW = {};
+function tw(s, b) { const k = (b ? 'b' : '') + s; if (!(k in TW)) { tctx.font = (b ? '700 ' : '') + '13px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif'; TW[k] = tctx.measureText(s).width; } return TW[k]; }
 function sci(x) {
   if (x === 0) return '0';
   const e = Math.floor(Math.log10(Math.abs(x)));
@@ -570,17 +628,34 @@ function describe(p) {
 
 // ---------- flowchart ----------
 function wOf(flux) { return Math.min(24, 1.5 + 9 * Math.max(0, flux)); }
+// Widest each arrow gets over a run (cached on the run). Labels sit beside the widest of the reference run, the
+// current run and today, so they stay put while the day changes.
+function wMax(R) {
+  if (R.wmax) return R.wmax;
+  const m = {};
+  for (const k of FLOWS) m[k] = 0;
+  for (let d = 0; d <= DAYS && isFinite(R.N[d]); d++) {
+    const f = M.flows(R.N[d], R.P[d], R.Z[d], R.D[d], d, R.p);
+    for (const k of FLOWS) if (f[k] > 0) m[k] = Math.max(m[k], wOf(f[k]));
+  }
+  return (R.wmax = m);
+}
+let WREF = null;
 function arrow(k, a, b, flux, place) {
-  const w = wOf(flux);
+  const w = wOf(flux), wr = Math.max(WREF[k], wMax(cur)[k], w);
   const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
   const hl = Math.min(L * 0.45, 7 + 0.8 * w), hw = w / 2 + 5;
   const sx = b[0] - ux * hl, sy = b[1] - uy * hl;
   const on = k === sel, c = on ? 'var(--acc)' : 'var(--arrow)';
-  const [lx, ly, anchor, one, name] = place(w);
-  const label = one
-    ? `<text x="${lx}" y="${ly}" text-anchor="${anchor}"><tspan class="an">${name || FLOWNAME[k]} </tspan><tspan class="av">${nfs(flux)}</tspan></text>`
-    : `<text x="${lx}" y="${ly}" text-anchor="${anchor}"><tspan class="an">${name || FLOWNAME[k]}</tspan><tspan class="av" x="${lx}" dy="15">${nfs(flux)}</tspan></text>`;
-  return `<g class="ar${on ? ' on' : ''}" data-k="${k}" tabindex="0" role="button" aria-label="${FLOWNAME[k]} ${nfs(flux)}">` +
+  const [lx, ly, anchor, one, name] = place(wr);
+  const nm = name || FLOWNAME[k], val = nfd(flux);
+  let label;
+  if (one) { // name ends at a fixed x; the value starts after it, in a slot as wide as "0.00"
+    const nw = tw(nm), vw = tw('0.00', true), gap = 5;
+    const xn = anchor === 'start' ? lx + nw : anchor === 'end' ? lx - vw - gap : lx + (nw - gap - vw) / 2;
+    label = `<text x="${xn}" y="${ly}" text-anchor="end" class="an">${nm}</text><text x="${xn + gap}" y="${ly}" class="av">${val}</text>`;
+  } else label = `<text x="${lx}" y="${ly}" text-anchor="${anchor}" class="an">${nm}</text><text x="${lx}" y="${ly + 15}" text-anchor="${anchor}" class="av">${val}</text>`;
+  return `<g class="ar${on ? ' on' : ''}" data-k="${k}" tabindex="0" role="button" aria-label="${FLOWNAME[k]} ${val}">` +
     `<line x1="${a[0]}" y1="${a[1]}" x2="${sx}" y2="${sy}" style="stroke:${c};stroke-width:${w}"/>` +
     `<polygon points="${b[0]},${b[1]} ${sx + nx * hw},${sy + ny * hw} ${sx - nx * hw},${sy - ny * hw}" style="fill:${c}"/>` +
     `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:transparent;stroke-width:${Math.max(38, w + 16)}"/>` +
@@ -594,7 +669,7 @@ function box(k, x, y, w, h, v, tot, faded) {
   }
   s += `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" rx="8" style="fill:none;stroke:${COL[k]};stroke-width:2.5${faded ? ';stroke-dasharray:6 5' : ''}"/>`;
   s += `<text x="${x + 11}" y="${y + 25}" class="bl">${LAB[k]}</text><text x="${x + 11}" y="${y + 43}" class="bn">${BOXNAME[k]}</text>`;
-  s += `<text x="${x + w - 10}" y="${y + h - 11}" text-anchor="end" class="bv">${faded ? 'no stock' : nfs(v)}</text></g>`;
+  s += `<text x="${x + w - 10}" y="${y + h - 11}" text-anchor="end" class="bv">${faded ? 'no stock' : nfd(v)}</text></g>`;
   return s;
 }
 function drawDiagram() {
@@ -605,6 +680,7 @@ function drawDiagram() {
   const v = { N: cur.N[d], P: cur.P[d], Z: cur.Z[d], D: cur.D[d] };
   if (!isFinite(v.N)) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" class="warn">The run blew up before this day.</text>`; return; }
   const f = M.flows(v.N, v.P, v.Z, v.D, d, p);
+  WREF = WREF || wMax(run(DEF));
   const bw = W < 400 ? 108 : Math.round(Math.min(176, Math.max(112, W * 0.3)));
   const bh = Math.round(Math.min(100, Math.max(78, H * 0.24)));
   const mx = W < 500 ? 1 : Math.round(Math.min(24, W * 0.03)), top = 48, bot = 24, gp = 5;
@@ -612,11 +688,13 @@ function drawDiagram() {
   const midY = (top + bh + B.Z[1]) / 2, yU = top + bh / 2, pcx = B.P[0] + bw / 2, one = W >= 600;
   let s = '';
   for (const k of KEYS) s += box(k, B[k][0], B[k][1], bw, bh, v[k], p.totN, k === 'D' && !p.npzd);
+  // the day, top left (fixed anchor: a longer date never moves anything)
+  s += `<text x="${mx + 2}" y="20" class="dd">${dayHead(d)}</text>`;
   // light into P
   const lx = B.P[0] + bw * 0.74;
   s += `<line x1="${lx}" y1="4" x2="${lx}" y2="${top - 9}" style="stroke:var(--ink2);stroke-width:2;stroke-dasharray:4 3"/>` +
     `<polygon points="${lx},${top - 3} ${lx - 5},${top - 11} ${lx + 5},${top - 11}" style="fill:var(--ink2)"/>` +
-    `<text x="${lx - 9}" y="17" text-anchor="end"><tspan class="an">light (PAR)</tspan><tspan class="av" x="${lx - 9}" dy="15">${nfs(f.I)}</tspan></text>`;
+    `<text x="${lx - 9}" y="17" text-anchor="end"><tspan class="an">light (PAR)</tspan><tspan class="av" x="${lx - 9}" dy="15">${nfd(f.I)}</tspan></text>`;
   s += arrow('up', [B.N[0] + bw + gp, yU], [B.P[0] - gp, yU], f.up, w => [(B.N[0] + bw + B.P[0]) / 2, yU - w / 2 - 22, 'middle']);
   s += arrow('gr', [pcx, top + bh + gp], [pcx, B.Z[1] - gp], f.gr, w => one ? [pcx - w / 2 - 9, midY + 5, 'end', true] : [pcx - w / 2 - 9, midY + 12, 'end']);
   const ya = B.Z[1] + bh * 0.27, yb = B.Z[1] + bh * 0.75, xl = B.D[0] + bw + gp, xr = B.Z[0] - gp, xm = (xl + xr) / 2;
@@ -630,16 +708,20 @@ function drawDiagram() {
 }
 function onArrow(e) {
   const g = e.target.closest('.ar');
-  if (!g) return;
-  sel = g.dataset.k;
-  document.body.classList.add('tapped');
+  if (g) selArrow(g.dataset.k === sel ? null : g.dataset.k);
+}
+// Select a rate (strip shows its formula) or none (k = null: no highlight; on a phone the strip goes away).
+function selArrow(k) {
+  sel = k;
+  document.body.classList.toggle('tapped', !!k);
   drawDiagram(); renderFormulas();
 }
 $('dgs').addEventListener('click', onArrow);
 $('dgs').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onArrow(e); } });
 
 // ---------- formulas and balances ----------
-function formulaRows(f, v, p) {
+function formulaRows(f, v, p, fmt) {
+  const nf = fmt || NF;
   const lim = p.law === 'min' ? 'min(f<sub>I</sub>, f<sub>DIN</sub>)' : 'f<sub>I</sub> × f<sub>DIN</sub>';
   const limN = p.law === 'min' ? `min(${nf(f.fI)}, ${nf(f.fN)})` : `${nf(f.fI)} × ${nf(f.fN)}`;
   return {
@@ -673,8 +755,9 @@ function renderFormulas() {
     return;
   }
   const f = M.flows(v.N, v.P, v.Z, v.D, d, p), rows = formulaRows(f, v, p);
-  const r = rows[sel];
-  $('selF').innerHTML = `<b>${fname(sel, p)}</b> = ${r[0]} = ${r[1]} = <b>${nf(r[2])}</b> mmol N m⁻³ d⁻¹ <button type="button" class="lnk" id="goArrow">Change this arrow</button>`;
+  const r = sel && formulaRows(f, v, p, nfd)[sel]; // fixed decimals: the strip keeps its width while the day changes
+  $('selF').innerHTML = r ? `<span class="sf"><b>${fname(sel, p)}</b> = ${r[0]} = ${r[1]} = <b>${nfd(r[2])}</b> mmol N m⁻³ d⁻¹</span><span class="sa"><button type="button" class="lnk" id="goArrow">Change this rate</button><button type="button" class="lnk" id="hideSel">Hide</button></span>`
+    : '<span class="sf gtxt">Tap a rate for its formula with this day’s numbers.</span>';
   for (const k of FLOWS) {
     $('gf-' + k).innerHTML = rowInner(k, rows[k], p);
     $('gp-' + k).textContent = pathOf(k, p);
@@ -687,14 +770,47 @@ function renderFormulas() {
       `dZ/dt = grazing − faeces − excretion − mortality = ${sg(b[2])}`, `dD/dt = faeces + mortality − mineralisation = ${sg(b[3])}`]
     : [`dDIN/dt = excretion + instant return − uptake = ${sg(b[0])}`, `dP/dt = uptake − grazing = ${sg(b[1])}`,
       `dZ/dt = grazing − faeces − excretion − mortality = ${sg(b[2])}`, 'D is not modelled in NPZ'];
-  L.push(`<b>Sum of the four = ${Math.abs(sum) < 1e-300 ? '0' : sci(sum)}</b>: every arrow leaves one box and enters another, so the flows cancel.`);
-  L.push(`Total N over the run: ${nf(cur.p.totN)} mmol N m⁻³, largest change ${cur.s.drift ? sci(cur.s.drift) : '0'}.`);
+  const z0 = Math.abs(sum) < 1e-300, dr = cur.s.drift;
+  L.push(`<b>Sum of the four = ${z0 ? '0' : sci(sum)}</b>${z0 ? '' : ': zero up to rounding error. The computer keeps about 16 significant digits, so this is as close to zero as it gets'}. Every rate takes nitrogen out of one box and puts it into another, so they cancel.`);
+  L.push(`The box is closed, so total N stays at ${nf(cur.p.totN)} mmol N m⁻³ over the run${dr ? `, up to the same rounding (largest change ${sci(dr)})` : ', exactly'}.`);
   $('blist').innerHTML = L.map(x => `<li>${x}</li>`).join('');
 }
-$('selF').addEventListener('click', e => { if (e.target.closest('#goArrow')) goArrow(); });
+// The coupled equations of the run (Budget tab). Each term carries the name of its rate; a tap marks it in every equation.
+let eqPin = null;
+function renderEqs() {
+  if (!cur) return;
+  const p = cur.p, hz = 'g<sub>max</sub>·Z·P/(P + k<sub>P</sub>)';
+  const T = { up: `μ<sub>max</sub>·${p.law === 'min' ? 'min(f<sub>I</sub>, f<sub>DIN</sub>)' : 'f<sub>I</sub>·f<sub>DIN</sub>'}·P`, gr: hz,
+    fa: `p<sub>f</sub>·${hz}`, ex: 'e·Z', mo: p.quad ? 'm·Z<sup>2</sup>' : 'm·Z', mi: 'r·D', as: `(1 − p<sub>f</sub>)·${hz}` };
+  const NM = Object.assign({}, FLOWNAME, { as: 'grazing − faeces' });
+  const term = (t, i) => {
+    const k = t.slice(1), ks = k === 'as' ? 'gr fa' : k, sg = t[0] === '-' ? '−' : i ? '+' : '';
+    return `<span class="eqi">${sg ? `<span class="eqo">${sg}</span>` : ''}<span class="eqt ${ks.split(' ').map(x => 't-' + x).join(' ')}" data-k="${ks}"><span class="eqx">${T[k]}</span><span class="eql">${NM[k]}</span></span></span>`;
+  };
+  const E = { N: p.npzd ? ['+ex', '+mi', '-up'] : ['+ex', '+fa', '+mo', '-up'], P: ['+up', '-gr'], Z: ['+as', '-ex', '-mo'],
+    D: p.npzd ? ['+fa', '+mo', '-mi'] : null };
+  let s = KEYS.map(k => `<div class="eq" style="border-left-color:${COL[k]}"><span class="eqh">d${LAB[k]}/dt</span>` +
+    (E[k] ? `<span class="eqo">=</span><span class="eqr">${E[k].map(term).join('')}</span>` : '<span class="eqno">NPZ: no detritus box</span>') + '</div>').join('');
+  const vals = ALLS.filter(c => c.k !== 'totN' && !(c.when && !c.when(p)) && !(c.off && c.off(p)))
+    .map(c => `<span class="nw">${c.sym} = ${vfmt(p[c.k])}${c.unit ? ' ' + c.unit : ''}</span>`).join(', ');
+  s += `<p class="eqn">f<sub>I</sub> = I/(I + k<sub>I</sub>), f<sub>DIN</sub> = DIN/(DIN + k<sub>DIN</sub>)</p>` +
+    `<p class="eqn">${p.light === 'const' ? 'I = 540 µmol photons m⁻² s⁻¹, constant' : 'I(t) = 540 + 440 sin(2πt/365 − 1.4) µmol photons m⁻² s⁻¹'}</p>` +
+    `<p class="eqn">This run: ${vals}.</p>`;
+  $('eqs').innerHTML = s;
+  eqMark(eqPin);
+}
+function eqMark(ks) {
+  const a = ks ? ks.split(' ') : [];
+  for (const e of $('eqs').querySelectorAll('.eqt')) e.classList.toggle('hl', a.some(k => e.classList.contains('t-' + k)));
+}
+$('eqs').addEventListener('click', e => { const t = e.target.closest('.eqt'); eqPin = t && t.dataset.k !== eqPin ? t.dataset.k : null; eqMark(eqPin); });
+$('eqs').addEventListener('mouseover', e => { const t = e.target.closest('.eqt'); eqMark(t ? t.dataset.k : eqPin); });
+$('eqs').addEventListener('mouseleave', () => eqMark(eqPin));
+$('selF').addEventListener('click', e => { if (e.target.closest('#goArrow')) goArrow(); else if (e.target.closest('#hideSel')) selArrow(null); });
 function goArrow() {
   setTab('arrows');
-  const g = $('g-' + sel);
+  const g = sel && $('g-' + sel);
+  if (!g) return;
   g.scrollIntoView({ block: 'start', behavior: smooth() });
   g.querySelector('h3').focus({ preventScroll: true });
 }
@@ -809,6 +925,8 @@ function setView(v, o = {}) {
   const pz = ui.view === 'pz';
   $('ch').hidden = pz; $('pp').hidden = !pz;
   document.querySelectorAll('#viewseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === ui.view)));
+  // view buttons in the question cards toggle: on their view they offer the way back
+  document.querySelectorAll('#p-q [data-view]').forEach(b => { b.dataset.lab = b.dataset.lab || b.innerHTML; b.innerHTML = pz && b.dataset.view === 'pz' ? 'Back to the two years' : b.dataset.lab; });
   $('chTitle').innerHTML = pz ? '<b><span class="wide">Zooplankton against phytoplankton</span><span class="narrow">Z against P</span></b>, mmol N m⁻³'
     : '<b>Nitrogen<span class="wide"> in each box</span></b>, mmol N m⁻³';
   if (cur) { if (pz) drawPhase(); else drawChart(); renderSummary(); }
@@ -827,9 +945,28 @@ function drawTable() {
   });
   $('mtab').innerHTML = h + '</tbody>';
 }
-// P in year 2 in words: nearly constant, one peak, or the dates of several peaks.
-// A peak counts if its prominence (height above the higher of the two lowest points between it and
-// a higher value or the year's edge) exceeds 30 % of the year-2 range.
+// BLOOM START
+// Is the year-2 maximum of P a bloom? It counts as a bloom peak when P is at least 15 % lower somewhere in the
+// 30 days before it and somewhere in the 30 days after it. Otherwise there is no clear peak: 'flat' if P still
+// rises at least tenfold over year 2 (it rises and stays high; from/to: the days of the year with P above half
+// its maximum, when they form one stretch), 'none' if not (no bloom). P: daily values, days 0..730;
+// s: NPZD.summary. Used by pdesc and sensTable, and by test/cards.mjs.
+function bloomOf(P, s) {
+  const end = P.length - 1, d0 = 365 + s.peak, pm = s.pmax;
+  if (!isFinite(pm)) return { kind: 'none', pmax: pm };
+  let l = Infinity, r = Infinity;
+  for (let e = d0 - 30; e <= d0; e++) l = Math.min(l, P[e]);
+  for (let e = d0; e <= Math.min(end, d0 + 30); e++) r = Math.min(r, P[e]);
+  if (pm - Math.max(l, r) >= 0.15 * pm) return { kind: 'peak', day: s.peak, pmax: pm };
+  if (pm < 10 * s.pmin) return { kind: 'none', pmax: pm };
+  let a = -1, b = -1, one = true;
+  for (let d = 365; d <= end; d++) if (P[d] >= pm / 2) { if (a < 0) a = d; else if (d > b + 1) one = false; b = d; }
+  return one ? { kind: 'flat', pmax: pm, from: a - 365, to: b - 365 } : { kind: 'flat', pmax: pm };
+}
+// BLOOM END
+// P in year 2 in words: nearly constant, the dates of several peaks, or one bloom peak, no clear peak or no bloom
+// (bloomOf). Several peaks: local maxima whose prominence (height above the higher of the two lowest points
+// between it and a higher value or the year's edge) exceeds 30 % of the year-2 range.
 function pdesc(R) {
   const s = R.s, rg = s.pmax - s.pmin, pk = [];
   if (rg < 0.05 * s.pmax) return `nearly constant at ${nf((s.pmax + s.pmin) / 2)} mmol N m⁻³`;
@@ -843,7 +980,10 @@ function pdesc(R) {
   const range = `from ${nf(s.pmin)} to ${nf(s.pmax)} mmol N m⁻³`;
   if (pk.length > 4) return `${range}, ${pk.length} peaks`;
   if (pk.length > 1) return `${range}, peaks on ${pk.slice(0, -1).map(dateOf).join(', ')} and ${dateOf(pk[pk.length - 1])}`;
-  return `${range}, highest on ${dateOf(s.peak)}`;
+  const b = bloomOf(R.P, s);
+  if (b.kind === 'peak') return `${range}, bloom peak on ${dateOf(b.day)}`;
+  if (b.kind === 'flat') return `${range}, no clear peak` + (b.from >= 0 ? `: above half its maximum from ${dateOf(b.from)} to ${dateOf(b.to)}` : '');
+  return `${range}, no bloom`;
 }
 function renderSummary() {
   const s = cur.s;
@@ -863,7 +1003,6 @@ function renderSummary() {
 }
 function drawDay() {
   $('dayLabel').textContent = dayText(state.day);
-  $('dgday').textContent = dayHead(state.day);
   drawDiagram(); drawCursor(); drawPhaseDot(); renderFormulas();
 }
 function setDay(d) {
@@ -872,7 +1011,7 @@ function setDay(d) {
 }
 function drawAll() {
   cur.tot = sumSeries(cur);
-  drawChart(); drawPhase(); drawTable(); renderSummary(); drawDay(); renderRunbar(); markStale();
+  drawChart(); drawPhase(); drawTable(); renderEqs(); renderSummary(); drawDay(); renderRunbar(); markStale();
 }
 
 // ---------- play ----------
@@ -911,7 +1050,7 @@ function sliderHTML(c) {
   const x = c.log ? toPos(c, DEF[c.k]) / 1000 : (DEF[c.k] - c.min) / (c.max - c.min);
   return `<div class="sl" id="row-${c.k}"><div class="slh"><label for="s-${c.k}">${c.name} <span class="sym">${c.sym}</span></label><output id="o-${c.k}" for="s-${c.k}"></output></div>` +
     `<div class="trk"><input type="range" id="s-${c.k}" ${range}><span class="tick" style="--x:${x.toFixed(4)}" title="course value"></span></div>` +
-    `<div class="slf"><p class="hint" id="h-${c.k}" hidden></p><button type="button" class="lnk" id="rv-${c.k}" hidden>Course value, ${vfmt(DEF[c.k])}</button></div></div>`;
+    `<div class="slf"><p class="hint" id="h-${c.k}" hidden></p></div></div>`;
 }
 function segHTML(c) {
   return `<div class="field"><span class="flabel" id="l-${c.k}">${c.label}</span><div class="seg" role="group" aria-labelledby="l-${c.k}">` +
@@ -927,7 +1066,6 @@ function syncControls() {
     $('o-' + c.k).textContent = (off ? 'not used' : vfmt(state[c.k]) + (c.unit ? ' ' + c.unit : ''));
     const h = $('h-' + c.k);
     h.innerHTML = off ? c.offHint : (c.hint || ''); h.hidden = !h.innerHTML;
-    $('rv-' + c.k).hidden = off || state[c.k] === DEF[c.k];
   }
 }
 let pending = false;
@@ -958,15 +1096,9 @@ function buildControls() {
       state[c.k] = fromPos(c, el.value);
       if (c.a) sel = c.a;
       $('o-' + c.k).textContent = vfmt(state[c.k]) + (c.unit ? ' ' + c.unit : '');
-      $('rv-' + c.k).hidden = state[c.k] === DEF[c.k];
       rerun();
     });
     for (const ev of ['change', 'pointerup', 'pointercancel', 'blur']) el.addEventListener(ev, () => { if (editing) { editing = false; writeHash(); } });
-    $('rv-' + c.k).addEventListener('click', () => {
-      ghost = cur; state[c.k] = DEF[c.k];
-      if (c.a) sel = c.a;
-      syncControls(); rerun(); writeHash();
-    });
   }
   $('reset2').addEventListener('click', reset);
 }
@@ -981,12 +1113,12 @@ const CHIPS = [['N', 'DIN'], ['P', 'P'], ['Z', 'Z'], ['D', 'D'], ['tot', 'total 
 function renderRunbar() {
   $('chips').innerHTML = CHIPS.map(([k, t]) => {
     const sw = k === 'tot' ? 'background:var(--ink);height:2px' : `background:${COL[k]}`;
-    return `<button type="button" class="chip" data-k="${k}" aria-pressed="${show[k]}"><i style="${sw}"></i>${t}</button>`;
+    return `<button type="button" class="chip" data-k="${k}" aria-pressed="${show[k]}"><i style="${sw}"></i><span>${t}</span></button>`;
   }).join('');
   const fc = $('faint');
   fc.disabled = !ghost;
   fc.setAttribute('aria-pressed', String(!!ghost && show.ghost));
-  fc.innerHTML = '<i style="background:var(--ink2);opacity:.45"></i>' + (ghost ? 'faint: ' + describe(ghost.p) : 'faint: none yet');
+  fc.innerHTML = '<i style="background:var(--ink2);opacity:.45"></i><span>' + (ghost ? 'faint: ' + describe(ghost.p) : 'faint: none yet') + '</span>';
   $('swap').disabled = !ghost;
 }
 $('runbar').addEventListener('click', e => {
@@ -1096,21 +1228,25 @@ $('p-q').addEventListener('click', e => {
   const n = e.target.closest('.next');
   if (n) { nextCard(n.closest('.card')); return; }
   const v = e.target.closest('[data-view]');
-  if (v) setView(v.dataset.view);
+  if (v) setView(v.dataset.view === ui.view ? 'ts' : v.dataset.view);
 });
-// Each parameter of the reference run 10 % lower and higher: date and height of the year-2 peak of P.
+// Each parameter of the reference run 10 % lower and higher: date and height of the year-2 bloom peak of P,
+// or "no bloom" / "no clear peak" with the highest P (bloomOf). Rows sorted by the largest shift of a bloom peak.
 function sensTable() {
-  const ref = run(Object.assign({}, DEF));
+  const ref = run(Object.assign({}, DEF)), rb = bloomOf(ref.P, ref.s);
   const rows = SENSK.map(k => {
     const c = ALLS.find(x => x.k === k), r = { c };
     for (const f of [0.9, 1.1]) {
-      const p = Object.assign({}, DEF, { [k]: +(DEF[k] * f).toPrecision(6) }), R = run(p);
-      r[f] = { peak: R.s.peak, pmax: R.s.pmax, sh: R.s.peak - ref.s.peak, bad: R.s.blowup || R.s.cfl.day >= 0 };
+      const p = Object.assign({}, DEF, { [k]: +(DEF[k] * f).toPrecision(6) }), R = run(p), b = bloomOf(R.P, R.s);
+      const pk = b.kind === 'peak' && rb.kind === 'peak';
+      r[f] = { b, sh: pk ? b.day - rb.day : NaN, bad: R.s.blowup || R.s.cfl.day >= 0 };
     }
-    r.big = Math.max(Math.abs(r[0.9].sh), Math.abs(r[1.1].sh));
+    r.big = Math.max(Math.abs(r[0.9].sh) || 0, Math.abs(r[1.1].sh) || 0);
     return r;
   }).sort((a, b) => b.big - a.big);
-  const cell = x => `${dateOf(x.peak)} <span class="tk">(${x.sh > 0 ? '+' : x.sh < 0 ? '−' : '±'}${Math.abs(x.sh)} d)</span><br>${nf(x.pmax)}${x.bad ? ' <span class="warn">time step too long</span>' : ''}`;
+  const cell = x => (x.b.kind === 'peak' ? `${dateOf(x.b.day)}` + (isFinite(x.sh) ? ` <span class="tk">(${x.sh > 0 ? '+' : x.sh < 0 ? '−' : '±'}${Math.abs(x.sh)} d)</span>` : '')
+    : x.b.kind === 'flat' ? 'no clear peak' : 'no bloom') +
+    `<br>${x.b.kind === 'peak' ? '' : '<span class="tk">highest</span> '}${nf(x.b.pmax)}${x.bad ? ' <span class="warn">time step too long</span>' : ''}`;
   $('senstab').innerHTML = '<thead><tr><th>Parameter</th><th>10 % lower</th><th>10 % higher</th></tr></thead><tbody>' +
     rows.map(r => `<tr><td>${r.c.sym} <span class="tk">${vfmt(DEF[r.c.k])}</span></td><td>${cell(r[0.9])}</td><td>${cell(r[1.1])}</td></tr>`).join('') + '</tbody>';
 }
@@ -1137,6 +1273,7 @@ function setPresent(on, o = {}) {
 }
 $('presentBtn').addEventListener('click', () => setPresent(!ui.present));
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && sel && !e.ctrlKey && !e.metaKey && !e.altKey) { selArrow(null); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || !e.target.closest || e.target.closest('input,button,select,textarea,a,[role=tab],.ar')) return;
   if (e.key === 'p' || e.key === 'P') { setPresent(!ui.present); return; }
   if (!ui.present) return;

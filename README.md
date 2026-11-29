@@ -1,14 +1,15 @@
 # NPZD simulator
 
-An NPZD model you can change in the browser: nitrogen in four boxes of one well-mixed body of sea
+An NPZD model you can change in the browser: nitrogen in four boxes of one well-mixed body of
 water (dissolved inorganic nitrogen DIN, phytoplankton P, zooplankton Z, detritus D), run for two
-years with seasonal light. Arrow widths show the flows on the chosen day; every change reruns the
-model. Four tabs: Questions (predict, then run), Arrows (each arrow's formula and parameters),
-Budget (balances, monthly table, CSV) and About.
+years with seasonal light. The arrows are the rates; their widths show the rates on the chosen day, and every change reruns the
+model. Four tabs: Questions (predict, then run), Rates (each rate's formula and parameters),
+Budget (balances, the coupled equations, monthly table, CSV) and About.
 
 **https://mchoblet.github.io/npzd/**
 
-Made by Mathurin Choblet (Hereon) for a talk on NPZD models on 30 November 2026.
+Made by Mathurin Choblet (Hereon) for a talk on NPZD models on 30 November 2026, built with
+[Claude Code](https://claude.com/claude-code) (Anthropic).
 
 ## Model
 

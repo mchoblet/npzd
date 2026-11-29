@@ -98,7 +98,7 @@ async function suite(w, h) {
   await sleep(400);
   check('slider marks the old answer stale', !c1.querySelector('.stale').hidden);
   check('slider selects its arrow in the flowchart', d.querySelector('#dgs .ar.on') && d.querySelector('#dgs .ar.on').dataset.k === 'gr');
-  check('course-value button appears', visible(d.getElementById('rv-g')));
+  check('no course-value link under the slider', !d.getElementById('rv-g'));
   check('faint chip names the previous run', /NPZ/.test(d.getElementById('faint').textContent), d.getElementById('faint').textContent);
   check('summary names the current run', /g\s*max = 1\.5/.test(d.getElementById('summary').textContent.replace(/\s+/g, ' ')), d.getElementById('summary').textContent);
 
@@ -106,8 +106,6 @@ async function suite(w, h) {
   click(d.getElementById('swap')); await sleep(400);
   check('Swap brings back the NPZ run', /npz/.test(hashNow()) && !/g=1\.5/.test(hashNow()), hashNow());
   click(d.getElementById('swap')); await sleep(400);
-  click(d.getElementById('rv-g')); await sleep(400);
-  check('course-value button resets g_max', d.getElementById('o-g').textContent.startsWith('1 '), d.getElementById('o-g').textContent);
   click(d.getElementById('reset')); await sleep(400);
   check('Reset leaves only day and tab in the hash', /^#day=\d+&tab=arrows$/.test(hashNow()), hashNow());
 
@@ -116,9 +114,25 @@ async function suite(w, h) {
   click(d.querySelector('#dgs .ar[data-k="mi"] line')); await sleep(200);
   check('arrow tap shows its formula', /mineralisation/.test(d.getElementById('selF').textContent));
   check('formula strip visible after tap', visible(d.getElementById('selF')));
+  check('strip link says "Change this rate"', d.getElementById('goArrow').textContent === 'Change this rate');
+  // hide the selected rate: Hide link, tapping the arrow again, Esc
+  const selF = d.getElementById('selF'), hS = selF.getBoundingClientRect().height, miL = () => d.querySelector('#dgs .ar[data-k="mi"] line');
+  const none = () => !d.querySelector('#dgs .ar.on') && !d.querySelector('.grp.on');
+  const stripOk = () => w < 960 ? !visible(selF) : /Tap a rate/.test(selF.textContent) && Math.abs(selF.getBoundingClientRect().height - hS) < 1;
+  click(d.getElementById('hideSel')); await sleep(200);
+  check('Hide: no rate highlighted', none());
+  check(w < 960 ? 'Hide: strip gone' : 'Hide: placeholder of the same height', stripOk(), selF.textContent + ' ' + selF.getBoundingClientRect().height + ' vs ' + hS);
+  click(miL()); await sleep(200);
+  check('tap selects the rate again', d.querySelector('#dgs .ar.on') && d.querySelector('#dgs .ar.on').dataset.k === 'mi' && visible(selF));
+  click(miL()); await sleep(200);
+  check('second tap on the same rate hides it', none() && stripOk());
+  click(miL()); await sleep(200);
+  d.body.dispatchEvent(new (W().KeyboardEvent)('keydown', { key: 'Escape', bubbles: true })); await sleep(200);
+  check('Esc hides the rate', none() && stripOk());
+  click(miL()); await sleep(200);
   click(d.getElementById('goArrow')); await sleep(700);
-  check('"Change this arrow" opens the Arrows tab', d.getElementById('t-arrows').getAttribute('aria-selected') === 'true');
-  check('"Change this arrow" highlights its group', d.getElementById('g-mi').classList.contains('on'));
+  check('"Change this rate" opens the Arrows tab', d.getElementById('t-arrows').getAttribute('aria-selected') === 'true');
+  check('"Change this rate" highlights its group', d.getElementById('g-mi').classList.contains('on'));
   const gtop = d.getElementById('g-mi').getBoundingClientRect().top;
   check('group scrolled into view', gtop >= 0 && gtop < h * 0.6, gtop);
   click(d.querySelector('#g-mi .seg button[data-i="1"]')); await sleep(400);
@@ -129,6 +143,12 @@ async function suite(w, h) {
   click(d.querySelector('#viewseg button[data-view="pz"]')); await sleep(400);
   check('P–Z view shows the phase plane', visible(d.getElementById('pp')) && !visible(d.getElementById('ch')) && d.querySelectorAll('#pps path').length >= 2);
   check('P–Z view in hash', hashNow().includes('view=pz'), hashNow());
+  const pzb = d.querySelector('#q-lin [data-view="pz"]');
+  check('card button offers the way back in the P–Z view', pzb.textContent === 'Back to the two years', pzb.textContent);
+  click(pzb); await sleep(300);
+  check('card button goes back to the two years', visible(d.getElementById('ch')) && /P–Z plane/.test(pzb.textContent), pzb.textContent);
+  click(pzb); await sleep(300);
+  check('card button shows the P–Z plane', visible(d.getElementById('pp')) && pzb.textContent === 'Back to the two years');
   click(d.querySelector('#viewseg button[data-view="ts"]')); await sleep(300);
   click(d.getElementById('share')); await sleep(2500);
   check('Share gives feedback', d.getElementById('shareMsg').textContent.length > 0, d.getElementById('shareMsg').textContent);
@@ -144,6 +164,15 @@ async function suite(w, h) {
   check('hash: Arrows tab open', !d.getElementById('p-arrows').hidden);
   check('hash: P–Z view', visible(d.getElementById('pp')));
   check('hash: day 200 is in year 1', /year 1/.test(d.getElementById('dayLabel').textContent), d.getElementById('dayLabel').textContent);
+  // text that stays put while the day changes: date slots, flowchart labels
+  const pos = () => ({ dg: d.querySelector('#dgs .dd').getAttribute('x') + ',' + d.querySelector('#dgs .dd').getAttribute('y'), dl: d.getElementById('dayLabel').getBoundingClientRect().width,
+    labs: [...d.querySelectorAll('#dgs .ar text.an, #dgs .bx text')].map(t => t.getAttribute('x') + ',' + t.getAttribute('y')).join(' ') });
+  d = await load(w, h, 'day=100'); const p1 = pos();
+  for (const day of [8, 272, 300, 637]) {
+    d = await load(w, h, 'day=' + day); const p2 = pos();
+    check(`day ${day}: date slots keep their width`, p1.dg === p2.dg && Math.abs(p1.dl - p2.dl) < 0.5, `${p1.dg}/${p2.dg} ${p1.dl}/${p2.dl} ${d.querySelector('#dgs .dd').textContent}`);
+    check(`day ${day}: flowchart labels stay put`, p1.labs === p2.labs, p1.labs + ' | ' + p2.labs);
+  }
   d = await load(w, h, 'kn=1&npz');
   check('old link #kn=1&npz still works', d.getElementById('o-kN').textContent.startsWith('1 ') && /NPZ/.test(d.getElementById('summary').textContent));
   d = await load(w, h, 'present');
