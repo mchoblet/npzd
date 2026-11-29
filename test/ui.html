@@ -166,12 +166,22 @@ async function suite(w, h) {
   check('hash: day 200 is in year 1', /year 1/.test(d.getElementById('dayLabel').textContent), d.getElementById('dayLabel').textContent);
   // text that stays put while the day changes: date slots, flowchart labels
   const pos = () => ({ dg: d.querySelector('#dgs .dd').getAttribute('x') + ',' + d.querySelector('#dgs .dd').getAttribute('y'), dl: d.getElementById('dayLabel').getBoundingClientRect().width,
-    labs: [...d.querySelectorAll('#dgs .ar text.an, #dgs .bx text')].map(t => t.getAttribute('x') + ',' + t.getAttribute('y')).join(' ') });
+    labs: [...d.querySelectorAll('#dgs .ar text.an, #dgs .bx text, #dgs .dd')].map(t => t.getAttribute('x') + ',' + t.getAttribute('y')).join(' ') });
   d = await load(w, h, 'day=100'); const p1 = pos();
   for (const day of [8, 272, 300, 637]) {
     d = await load(w, h, 'day=' + day); const p2 = pos();
     check(`day ${day}: date slots keep their width`, p1.dg === p2.dg && Math.abs(p1.dl - p2.dl) < 0.5, `${p1.dg}/${p2.dg} ${p1.dl}/${p2.dl} ${d.querySelector('#dgs .dd').textContent}`);
     check(`day ${day}: flowchart labels stay put`, p1.labs === p2.labs, p1.labs + ' | ' + p2.labs);
+  }
+  // panels that update every day keep their height (Budget balances, Rates formulas, strip under the flowchart)
+  for (const tab of ['budget', 'arrows']) {
+    const q = () => ({ h: d.getElementById(tab === 'budget' ? 'p-budget' : 'groups').getBoundingClientRect().height, sf: d.getElementById('selF').getBoundingClientRect().height,
+      dn: d.querySelector('#dayLabel .dn') ? d.querySelector('#dayLabel .dn').getBoundingClientRect().left : 0 });
+    d = await load(w, h, 'tab=' + tab + '&day=100'); const q1 = q();
+    for (const day of [120, 151, 181, 272, 334, 364, 500, 637]) {
+      d = await load(w, h, 'tab=' + tab + '&day=' + day); const q2 = q();
+      check(`${tab} tab, day ${day}: panel, strip and date keep their place`, Math.abs(q1.h - q2.h) < 0.5 && Math.abs(q1.sf - q2.sf) < 0.5 && Math.abs(q1.dn - q2.dn) < 0.5, `${q1.h}/${q2.h} ${q1.sf}/${q2.sf} ${q1.dn}/${q2.dn}`);
+    }
   }
   d = await load(w, h, 'kn=1&npz');
   check('old link #kn=1&npz still works', d.getElementById('o-kN').textContent.startsWith('1 ') && /NPZ/.test(d.getElementById('summary').textContent));

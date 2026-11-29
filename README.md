@@ -19,14 +19,17 @@ Ecological Modelling*, section 2.9.1. Units: mmol N m⁻³ and days.
 
 | flow | formula |
 |---|---|
-| uptake | μmax · P · f_I · f_DIN (or min(f_I, f_DIN)), f_I = I/(I + k_I), f_DIN = DIN/(DIN + k_DIN) |
+| uptake | μmax · P · f_I · f_DIN (or min(f_I, f_DIN)), f_I = I/(I + k_I) with k_I = 140 W m⁻², f_DIN = DIN/(DIN + k_DIN) |
 | grazing | g_max · Z · P/(P + k_P) |
 | faeces | p_f · grazing |
 | excretion | e · Z |
 | mortality | m · Z² (or m · Z) |
 | mineralisation | r · D (NPZ: faeces + mortality return to DIN at once) |
 
-Light: PAR = 540 + 440 sin(2πt/365 − 1.4) µEinst m⁻² s⁻¹. Start on 1 January with P = 0.5,
+Light: PAR = 540 + 440 sin(2πt/365 − 1.4) W m⁻². The course code labels light in µEinst m⁻² s⁻¹,
+but its comment (50 % of light is PAR) points to W m⁻²; the page uses W m⁻² with the course numbers
+(the model block keeps the course comments). f_I depends only on I/k_I, so the label changes no
+result. Start on 1 January with P = 0.5,
 Z = 0.3, D = 0, DIN = total − 0.8. RK4 with dt = 0.05 d unless changed on the page.
 
 ## Files

@@ -116,7 +116,7 @@ button{font:inherit;color:inherit}
 .daybar{display:flex;align-items:center;gap:12px}
 .daybar input{flex:1}
 #play{width:48px;padding:0;display:grid;place-items:center;flex:none}
-#dayLabel{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right;width:10.7em;flex:none}
+#dayLabel{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:left;width:10.7em;flex:none}
 svg .dd{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:599px){#dayLabel{display:none}}
 .self{margin:6px 0 4px;min-height:calc(3em + 16px);padding:8px 10px;border-radius:8px;background:var(--acc2);font-size:15px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
@@ -213,6 +213,7 @@ th:first-child,td:first-child{text-align:left}
 footer{padding-block:12px 28px;color:var(--ink2);font-size:14px;border-top:1px solid var(--rule)}
 footer .lnk{font-size:14px}
 .eqs{margin-top:6px}.eqr{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2px 7px;min-width:0}.eq{display:flex;align-items:flex-start;gap:2px 7px;margin:8px 0;padding:4px 0 4px 10px;border-left:4px solid var(--rule)}.eqh{flex:none;font-weight:700;white-space:nowrap;line-height:1.7}.eqo{flex:none;line-height:1.7;font-weight:700}.eqno{line-height:1.7;color:var(--ink2)}.eqi{display:inline-flex;align-items:flex-start;gap:7px}.eqt{display:inline-flex;flex-direction:column;align-items:center;cursor:pointer}.eqx{white-space:nowrap;line-height:1.7;padding:0 3px;border-bottom:1.5px solid var(--ink2);border-radius:4px 4px 0 0}.eql{font-size:12px;line-height:1.4;color:var(--ink2);white-space:nowrap}.eqt.hl .eqx{background:var(--acc2);border-bottom-color:var(--acc)}.eqt.hl .eql{color:var(--acc);font-weight:700}.eqn{margin:4px 0;font-size:14px;color:var(--ink2)}.eqn .nw{white-space:nowrap}
+.dn{display:inline-block;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}#bday{display:inline-block;min-width:10.6em;white-space:nowrap}.sumv{display:inline-block;min-width:4.6em;white-space:nowrap}.bal sup{line-height:0}
 /* projector mode (#present or the P key): bigger type, wider figures */
 body.present{font-size:18px}
 body.present .lede{display:none}
@@ -231,7 +232,7 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 <main class="app">
 <div class="left">
 <section id="diagramBox" aria-label="Flowchart of the model on the chosen day">
-<p class="fighead">Stocks in mmol N m⁻³ (box fill: share of total N) and rates in mmol N m⁻³ d⁻¹ on the day shown.<span class="ph"> Tap a rate for its formula.</span></p>
+<p class="fighead">Stocks in mmol N m⁻³ (box fill: share of total N), rates in mmol N m⁻³ d⁻¹ and light in W m⁻² on the day shown.<span class="ph"> Tap a rate for its formula.</span></p>
 <div class="fig" id="dg"><svg id="dgs" role="img" aria-label="NPZD flowchart: boxes filled by their stock, arrows (rates) as wide as the rate"></svg></div>
 <div id="selF" class="self" aria-live="polite"></div>
 <div class="daybar">
@@ -330,7 +331,7 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 </article>
 <article class="card" id="q-const" data-answer="0" data-arrow="up">
 <h3 tabindex="-1">Switch off the seasons</h3>
-<p>Light is now constant at its yearly mean, 540 µmol photons m⁻² s⁻¹. Do NPZ and NPZD still differ?</p>
+<p>Light is now constant at its yearly mean, 540 W m⁻². Do NPZ and NPZD still differ?</p>
 <p class="hint">Without seasons each run settles to a steady state. Set dD/dt = 0 in the equations: what does the detritus box still change?</p>
 <div class="guess" role="group" aria-label="Your guess"><span class="gl">Your guess:</span><button type="button" class="opt" aria-pressed="false">yes</button><button type="button" class="opt" aria-pressed="false">no</button></div>
 <div class="runs"><button class="btn run" type="button" data-set='{"light":"const"}' data-ghost='{"light":"const","npzd":false}'>Run both with constant light</button></div>
@@ -354,7 +355,7 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 
 <section id="p-budget" class="panel" role="tabpanel" aria-labelledby="t-budget" hidden>
 <h2>The nitrogen budget</h2>
-<p class="sub">Every rate takes nitrogen out of one box and puts it into another, so the four balances add up to zero and total N stays constant. Balances on <span id="bday"></span>, in mmol N m⁻³ d⁻¹.</p>
+<p class="sub">Every rate takes nitrogen out of one box and puts it into another, so the four balances add up to zero and total N stays constant. Balances in mmol N m⁻³ d⁻¹ on <span id="bday"></span></p>
 <ul id="blist" class="bal"></ul>
 <h3 class="mt">The equations of this run</h3>
 <p class="sub">DIN, P, Z and D in mmol N m⁻³, t in days, every term in mmol N m⁻³ d⁻¹. Each term is named under it: it appears with − in the box it leaves and with + in the box it enters. Tap or point at a term to mark it in every equation.</p>
@@ -367,7 +368,7 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 
 <section id="p-about" class="panel about" role="tabpanel" aria-labelledby="t-about" hidden>
 <h2>About this model</h2>
-<p>A tracer in the sea follows ∂C/∂t = transport + SMS(C), where SMS (sources minus sinks) is the biology. This page is the SMS term alone, in one well-mixed box of water: no transport, no depth, no mixed layer, no sinking, no temperature. Light is the only forcing, PAR = 540 + 440 sin(2πt/365 − 1.4) µmol photons m⁻² s⁻¹, highest on 22 June (PAR is photosynthetically available radiation).</p>
+<p>A tracer in the sea follows ∂C/∂t = transport + SMS(C), where SMS (sources minus sinks) is the biology. This page is the SMS term alone, in one well-mixed box of water: no transport, no depth, no mixed layer, no sinking, no temperature. Light is the only forcing, PAR = 540 + 440 sin(2πt/365 − 1.4) W m⁻², highest on 22 June (PAR is photosynthetically available radiation). The course code labels light in µEinst m⁻² s⁻¹, but its comment (50 % of light is PAR) points to W m⁻²; this page uses W m⁻² with the course numbers. f<sub>I</sub> depends only on I/k<sub>I</sub>, so the label changes no result.</p>
 <p>Each run starts on 1 January with P = 0.5, Z = 0.3, D = 0 and DIN = total − 0.8 mmol N m⁻³, and covers two years with fourth-order Runge–Kutta (RK4) and dt = 0.05 d. Year 1 is spin-up from this start; the summary under the chart and the monthly table use year 2.</p>
 <p>In the flowchart the fill of a box is its share of total N on the chosen day, and the width of an arrow is its rate. Tap a rate for its formula with that day’s numbers.</p>
 <p>Equations and parameters come from the NPZD exercise of the course Introduction to Marine Ecosystem Modelling (University of Liège, 2025), after Soetaert &amp; Herman (2009), A Practical Guide to Ecological Modelling, section 2.9.1.</p>
@@ -515,7 +516,7 @@ const MLEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const ALLS = [
   { k: 'mu', a: 'up', name: 'Maximum uptake rate', sym: 'μ<sub>max</sub>', min: 0.1, max: 2, step: 0.05, unit: 'd⁻¹' },
   { k: 'kN', a: 'up', name: 'Half-saturation for DIN', sym: 'k<sub>DIN</sub>', min: 0.5, max: 10, log: true, unit: 'mmol N m⁻³', hint: 'The DIN concentration at which f<sub>DIN</sub> = 0.5.' },
-  { k: 'kI', a: 'up', name: 'Half-saturation for light', sym: 'k<sub>I</sub>', min: 10, max: 600, log: true, unit: 'µmol photons m⁻² s⁻¹' },
+  { k: 'kI', a: 'up', name: 'Half-saturation for light', sym: 'k<sub>I</sub>', min: 10, max: 600, log: true, unit: 'W m⁻²' },
   { k: 'g', a: 'gr', name: 'Maximum grazing rate', sym: 'g<sub>max</sub>', min: 0.1, max: 2, step: 0.05, unit: 'd⁻¹' },
   { k: 'kP', a: 'gr', name: 'Half-saturation for grazing', sym: 'k<sub>P</sub>', min: 0.4, max: 5, log: true, unit: 'mmol N m⁻³' },
   { k: 'pf', a: 'fa', name: 'Faeces share of grazing', sym: 'p<sub>f</sub>', min: 0, max: 0.9, step: 0.05, unit: '' },
@@ -587,6 +588,7 @@ function nfd(x) {
 }
 // width of svg text (13 px, the flowchart font), for labels whose name must not move when the value changes
 const tctx = document.createElement('canvas').getContext('2d'), TW = {};
+function twd(s) { const k = 'd' + s; if (!(k in TW)) { tctx.font = '700 15px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif'; TW[k] = tctx.measureText(s).width; } return TW[k]; }
 function tw(s, b) { const k = (b ? 'b' : '') + s; if (!(k in TW)) { tctx.font = (b ? '700 ' : '') + '13px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif'; TW[k] = tctx.measureText(s).width; } return TW[k]; }
 function sci(x) {
   if (x === 0) return '0';
@@ -600,6 +602,14 @@ function dateOf(doy) {
   while (doy >= MLEN[m]) { doy -= MLEN[m]; m++; }
   return (doy + 1) + ' ' + MONTHS[m];
 }
+// the day in three parts (year, day of month, month): only the month's end moves when the month changes
+function dayParts(d) {
+  if (d >= DAYS) return null;
+  let doy = d % 365, m = 0;
+  while (doy >= MLEN[m]) { doy -= MLEN[m]; m++; }
+  return ['year ' + (d < 365 ? 1 : 2) + ',', String(doy + 1), MONTHS[m]];
+}
+function dayHTML(d) { const q = dayParts(d); return q ? `${q[0]} <span class="dn">${q[1]}</span> ${q[2]}` : 'end of year 2'; }
 function dayText(d) { return d >= DAYS ? 'end of year 2' : 'year ' + (d < 365 ? 1 : 2) + ', ' + dateOf(d % 365); }
 function dayHead(d) { return d >= DAYS ? 'End of year 2' : dateOf(d % 365) + ', year ' + (d < 365 ? 1 : 2); }
 function niceTicks(max) {
@@ -689,7 +699,12 @@ function drawDiagram() {
   let s = '';
   for (const k of KEYS) s += box(k, B[k][0], B[k][1], bw, bh, v[k], p.totN, k === 'D' && !p.npzd);
   // the day, top left (fixed anchor: a longer date never moves anything)
-  s += `<text x="${mx + 2}" y="20" class="dd">${dayHead(d)}</text>`;
+  const q = dayParts(d), dx = mx + 2;
+  if (!q) s += `<text x="${dx}" y="20" class="dd">End of year 2</text>`;
+  else {
+    const xn = dx + twd('Year 2, ') + twd('00');
+    s += `<text x="${dx}" y="20" class="dd">Y${q[0].slice(1)}</text><text x="${xn}" y="20" class="dd" text-anchor="end">${q[1]}</text><text x="${xn + twd(' ')}" y="20" class="dd">${q[2]}</text>`;
+  }
   // light into P
   const lx = B.P[0] + bw * 0.74;
   s += `<line x1="${lx}" y1="4" x2="${lx}" y2="${top - 9}" style="stroke:var(--ink2);stroke-width:2;stroke-dasharray:4 3"/>` +
@@ -726,7 +741,7 @@ function formulaRows(f, v, p, fmt) {
   const limN = p.law === 'min' ? `min(${nf(f.fI)}, ${nf(f.fN)})` : `${nf(f.fI)} × ${nf(f.fN)}`;
   return {
     up: [`μ<sub>max</sub> × P × ${lim}`, `${nf(p.mu)} × ${nf(v.P)} × ${limN}`, f.up,
-      `light: f<sub>I</sub> = I/(I + k<sub>I</sub>) = ${nf(f.fI)} with I = ${nf(f.I)} µmol photons m⁻² s⁻¹; DIN: f<sub>DIN</sub> = DIN/(DIN + k<sub>DIN</sub>) = ${nf(f.fN)}`],
+      `light: f<sub>I</sub> = I/(I + k<sub>I</sub>) = ${nf(f.fI)} with I = ${nf(f.I)} W m⁻²; DIN: f<sub>DIN</sub> = DIN/(DIN + k<sub>DIN</sub>) = ${nf(f.fN)}`],
     gr: ['g<sub>max</sub> × Z × P/(P + k<sub>P</sub>)', `${nf(p.g)} × ${nf(v.Z)} × ${nf(v.P / (v.P + p.kP))}`, f.gr],
     fa: ['p<sub>f</sub> × grazing', `${nf(p.pf)} × ${nf(f.gr)}`, f.fa, 'This part of the grazed food is not digested.'],
     ex: ['e × Z', `${nf(p.ex)} × ${nf(v.Z)}`, f.ex],
@@ -742,20 +757,20 @@ function pathOf(k, p) {
     mi: p.npzd ? 'D to DIN' : 'no detritus: back to DIN at once' }[k];
 }
 function rowInner(k, r, p) {
-  return `<div class="fh">${fname(k, p)} = ${r[0]}</div><div class="fnums">= ${r[1]} = <b>${nf(r[2])}</b></div>${r[3] ? `<div class="fnote">${r[3]}</div>` : ''}`;
+  return `<div class="fh">${fname(k, p)} = ${r[0]}</div><div class="fnums">= ${r[1]} = <b>${nfd(r[2])}</b></div>${r[3] ? `<div class="fnote">${r[3]}</div>` : ''}`;
 }
 function renderFormulas() {
   if (!cur) return;
   const d = state.day, p = cur.p;
-  $('bday').textContent = dayHead(d);
+  $('bday').innerHTML = dayHTML(d) + '.';
   const v = { N: cur.N[d], P: cur.P[d], Z: cur.Z[d], D: cur.D[d] };
   if (!isFinite(v.N)) {
     $('selF').textContent = 'No values: the run blew up before this day.'; $('blist').innerHTML = '';
     for (const k of FLOWS) $('gf-' + k).textContent = 'No values: the run blew up before this day.';
     return;
   }
-  const f = M.flows(v.N, v.P, v.Z, v.D, d, p), rows = formulaRows(f, v, p);
-  const r = sel && formulaRows(f, v, p, nfd)[sel]; // fixed decimals: the strip keeps its width while the day changes
+  const f = M.flows(v.N, v.P, v.Z, v.D, d, p), rows = formulaRows(f, v, p, nfd);
+  const r = sel && rows[sel]; // fixed decimals: the strip keeps its width while the day changes
   $('selF').innerHTML = r ? `<span class="sf"><b>${fname(sel, p)}</b> = ${r[0]} = ${r[1]} = <b>${nfd(r[2])}</b> mmol N m⁻³ d⁻¹</span><span class="sa"><button type="button" class="lnk" id="goArrow">Change this rate</button><button type="button" class="lnk" id="hideSel">Hide</button></span>`
     : '<span class="sf gtxt">Tap a rate for its formula with this day’s numbers.</span>';
   for (const k of FLOWS) {
@@ -764,14 +779,14 @@ function renderFormulas() {
     $('g-' + k).classList.toggle('on', k === sel);
   }
   const b = M.balances(f, p), sum = b[0] + b[1] + b[2] + b[3];
-  const sg = x => (x >= 0 ? '+' : '') + nf(x);
+  const sg = x => { const t = nfd(x); return t[0] === '−' ? t : '+' + t; };
   const L = p.npzd
     ? [`dDIN/dt = excretion + mineralisation − uptake = ${sg(b[0])}`, `dP/dt = uptake − grazing = ${sg(b[1])}`,
       `dZ/dt = grazing − faeces − excretion − mortality = ${sg(b[2])}`, `dD/dt = faeces + mortality − mineralisation = ${sg(b[3])}`]
     : [`dDIN/dt = excretion + instant return − uptake = ${sg(b[0])}`, `dP/dt = uptake − grazing = ${sg(b[1])}`,
       `dZ/dt = grazing − faeces − excretion − mortality = ${sg(b[2])}`, 'D is not modelled in NPZ'];
   const z0 = Math.abs(sum) < 1e-300, dr = cur.s.drift;
-  L.push(`<b>Sum of the four = ${z0 ? '0' : sci(sum)}</b>${z0 ? '' : ': zero up to rounding error. The computer keeps about 16 significant digits, so this is as close to zero as it gets'}. Every rate takes nitrogen out of one box and puts it into another, so they cancel.`);
+  L.push(`<b>Sum of the four = 0</b> up to rounding error. Every rate takes nitrogen out of one box and puts it into another, so they cancel. The computer keeps about 16 significant digits, so this is as close to zero as it gets. Sum on this day: <span class="sumv">${z0 ? '0' : sci(sum)}</span>`);
   L.push(`The box is closed, so total N stays at ${nf(cur.p.totN)} mmol N m⁻³ over the run${dr ? `, up to the same rounding (largest change ${sci(dr)})` : ', exactly'}.`);
   $('blist').innerHTML = L.map(x => `<li>${x}</li>`).join('');
 }
@@ -794,7 +809,7 @@ function renderEqs() {
   const vals = ALLS.filter(c => c.k !== 'totN' && !(c.when && !c.when(p)) && !(c.off && c.off(p)))
     .map(c => `<span class="nw">${c.sym} = ${vfmt(p[c.k])}${c.unit ? ' ' + c.unit : ''}</span>`).join(', ');
   s += `<p class="eqn">f<sub>I</sub> = I/(I + k<sub>I</sub>), f<sub>DIN</sub> = DIN/(DIN + k<sub>DIN</sub>)</p>` +
-    `<p class="eqn">${p.light === 'const' ? 'I = 540 µmol photons m⁻² s⁻¹, constant' : 'I(t) = 540 + 440 sin(2πt/365 − 1.4) µmol photons m⁻² s⁻¹'}</p>` +
+    `<p class="eqn">${p.light === 'const' ? 'I = 540 W m⁻², constant' : 'I(t) = 540 + 440 sin(2πt/365 − 1.4) W m⁻²'}</p>` +
     `<p class="eqn">This run: ${vals}.</p>`;
   $('eqs').innerHTML = s;
   eqMark(eqPin);
@@ -1002,7 +1017,7 @@ function renderSummary() {
   $('cflnote').innerHTML = c.v > 0 ? `The fastest time scale in this run is ${nf(cur.p.dt / c.v)} d (${BOXLONG[c.box]}). The time step has to stay below it: the box-model version of a CFL condition.` : '';
 }
 function drawDay() {
-  $('dayLabel').textContent = dayText(state.day);
+  $('dayLabel').innerHTML = dayHTML(state.day);
   drawDiagram(); drawCursor(); drawPhaseDot(); renderFormulas();
 }
 function setDay(d) {
