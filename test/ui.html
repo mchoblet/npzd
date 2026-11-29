@@ -72,19 +72,33 @@ async function suite(w, h) {
     check(`${id}: guess can be picked`, opts[0].getAttribute('aria-pressed') === 'true');
     for (const b of card.querySelectorAll('.run')) {
       if (!visible(b)) continue;
+      const wasHidden = card.querySelector('.ans').hidden;
       click(b); await sleep(250);
-      check(`${id}: "${b.textContent}" shows the answer`, !card.querySelector('.ans').hidden);
+      check(`${id}: "${b.textContent}" keeps the answer as it was`, card.querySelector('.ans').hidden === wasHidden);
       check(`${id}: "${b.textContent}" pressed`, b.getAttribute('aria-pressed') === 'true');
       check(`${id}: "${b.textContent}" not stale`, card.querySelector('.stale').hidden);
       const set = JSON.parse(b.dataset.set);
       const isRef = Object.keys(set).every(k => set[k] === { r: 0.1 }[k]);
       check(`${id}: "${b.textContent}" hash`, isRef ? /^#day=\d+$/.test(hashNow()) : hashNow().length > 9, hashNow());
     }
-    const right = opts[+card.dataset.answer];
-    check(`${id}: right option marked`, right.classList.contains('right') && !!right.querySelector('.ab'));
+    const right = opts[+card.dataset.answer], sa = card.querySelector('.showans');
+    check(`${id}: answer hidden before "Show the answer"`, card.querySelector('.ans').hidden && !right.classList.contains('right'));
+    click(sa); await sleep(150);
+    check(`${id}: "Show the answer" shows it`, !card.querySelector('.ans').hidden && sa.textContent === 'Hide the answer');
+    check(`${id}: right option marked in green`, right.classList.contains('right') && !!right.querySelector('.ab'));
+    click(sa); await sleep(150);
+    check(`${id}: "Hide the answer" hides it again`, card.querySelector('.ans').hidden && !right.classList.contains('right'));
+    click(sa); await sleep(150);
     check(`${id}: no sideways scroll`, noSideScroll(d, w), d.documentElement.scrollWidth);
   }
   check('sensitivity table has 10 rows', d.querySelectorAll('#senstab tbody tr').length === 10);
+  click(d.querySelector('#q-sens .run')); await sleep(300);
+  const cb = [...d.querySelectorAll('#senstab .cellbtn')];
+  check('sensitivity: the g_max 0.9 cell is marked as shown', cb.filter(b => b.getAttribute('aria-pressed') === 'true').length === 1 && cb[0].getAttribute('aria-pressed') === 'true');
+  const kdin = cb.find(b => b.dataset.k === 'kN' && +b.dataset.v > 3);
+  click(kdin); await sleep(300);
+  check('sensitivity: a cell shows its run', /kn=3\.3/.test(hashNow()) && kdin.getAttribute('aria-pressed') === 'true' && /reference run/.test(d.getElementById('faint').textContent), hashNow() + ' ' + d.getElementById('faint').textContent);
+  check('sensitivity: the card is not stale after a cell', d.querySelector('#q-sens .stale').hidden);
   check('sensitivity: g_max row first, 87 days earlier', /−87 d/.test(d.querySelector('#senstab tbody tr').textContent), d.querySelector('#senstab tbody tr') && d.querySelector('#senstab tbody tr').textContent);
 
   // stale answer and Next
@@ -108,6 +122,14 @@ async function suite(w, h) {
   click(d.getElementById('swap')); await sleep(400);
   click(d.getElementById('reset')); await sleep(400);
   check('Reset leaves only day and tab in the hash', /^#day=\d+&tab=arrows$/.test(hashNow()), hashNow());
+  check('Reset removes the faint lines', d.getElementById('faint').disabled && !d.querySelector('#chs .gh'));
+  check('Reset hides the answers and the green marks', [...d.querySelectorAll('#p-q .ans')].every(a => a.hidden) && !d.querySelector('#p-q .opt.right') && !d.querySelector('#p-q .opt[aria-pressed=true]'));
+  click(d.querySelector('#q-lin .showans')); await sleep(150);
+  // m·Z run: between the P peaks Z is far below 0.005, and the flowchart says <0.01, never 0.00
+  W().location.hash = 'lin&day=420&tab=arrows'; await sleep(500);
+  const vals = [...d.querySelectorAll('#dgs .bv, #dgs .av')].map(t => t.textContent);
+  check('tiny nonzero values show as <0.01', vals.includes('<0.01') && !vals.includes('0.00'), vals.join(' '));
+  W().location.hash = 'day=420&tab=arrows'; await sleep(500);
 
   // flowchart arrow → formula → Arrows tab group
   click(d.getElementById('t-q')); await sleep(300);
@@ -144,11 +166,11 @@ async function suite(w, h) {
   check('P–Z view shows the phase plane', visible(d.getElementById('pp')) && !visible(d.getElementById('ch')) && d.querySelectorAll('#pps path').length >= 2);
   check('P–Z view in hash', hashNow().includes('view=pz'), hashNow());
   const pzb = d.querySelector('#q-lin [data-view="pz"]');
-  check('card button offers the way back in the P–Z view', pzb.textContent === 'Back to the two years', pzb.textContent);
+  check('card button offers the way back in the P–Z view', pzb.textContent === 'Back to the time series', pzb.textContent);
   click(pzb); await sleep(300);
-  check('card button goes back to the two years', visible(d.getElementById('ch')) && /P–Z plane/.test(pzb.textContent), pzb.textContent);
+  check('card button goes back to the time series', visible(d.getElementById('ch')) && /P–Z plane/.test(pzb.textContent), pzb.textContent);
   click(pzb); await sleep(300);
-  check('card button shows the P–Z plane', visible(d.getElementById('pp')) && pzb.textContent === 'Back to the two years');
+  check('card button shows the P–Z plane', visible(d.getElementById('pp')) && pzb.textContent === 'Back to the time series');
   click(d.querySelector('#viewseg button[data-view="ts"]')); await sleep(300);
   click(d.getElementById('share')); await sleep(2500);
   check('Share gives feedback', d.getElementById('shareMsg').textContent.length > 0, d.getElementById('shareMsg').textContent);

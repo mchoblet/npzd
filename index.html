@@ -15,8 +15,8 @@
    TYPE system sans (the page must work offline), 750 for titles, tabular figures for numbers
    LAYOUT tabs follow the talk: Questions (what the choices do), Arrows (one arrow), Budget (sum = 0), About.
           laptop: flowchart and chart left (sticky), tabs right; phone: title, flowchart, sticky chart, run bar, tabs */
-:root{--bg:#ffffff;--ink:#16202a;--ink2:#55606c;--rule:#dce2e8;--panel:#f3f5f8;--acc:#101d56;--acc2:#e6eaf6;--accink:#ffffff;--arrow:#8a939d;--n:#1f6cb0;--p:#4d8b50;--z:#e3a165;--d:#813c0b;--warn:#b3261e;color-scheme:light}
-@media (prefers-color-scheme:dark){svg .bx .fill{fill-opacity:.42}:root{--bg:#121619;--ink:#e6ebf0;--ink2:#9aa5b1;--rule:#2b333c;--panel:#1a2027;--acc:#a9bcff;--acc2:#1f2742;--accink:#0d1330;--arrow:#7c8792;--n:#347ec4;--p:#5f9e61;--z:#d27908;--d:#975124;--warn:#ff8a80;color-scheme:dark}}
+:root{--bg:#ffffff;--ink:#16202a;--ink2:#55606c;--rule:#dce2e8;--panel:#f3f5f8;--acc:#101d56;--acc2:#e6eaf6;--accink:#ffffff;--arrow:#8a939d;--n:#1f6cb0;--p:#4d8b50;--z:#e3a165;--d:#813c0b;--warn:#b3261e;--ok:#1e7b34;--okbg:#e4f3e7;color-scheme:light}
+@media (prefers-color-scheme:dark){svg .bx .fill{fill-opacity:.42}:root{--bg:#121619;--ink:#e6ebf0;--ink2:#9aa5b1;--rule:#2b333c;--panel:#1a2027;--acc:#a9bcff;--acc2:#1f2742;--accink:#0d1330;--arrow:#7c8792;--n:#347ec4;--p:#5f9e61;--z:#d27908;--d:#975124;--warn:#ff8a80;--ok:#7fd38f;--okbg:#17301d;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
@@ -157,8 +157,10 @@ svg text.warn{fill:var(--warn);font-size:15px;font-weight:700}
 .gl{font-size:14px;color:var(--ink2);margin-right:2px}
 .opt{min-height:36px;padding:7px 12px;border-radius:18px;border:1px solid var(--rule);background:var(--bg);font-size:14px;line-height:20px;cursor:pointer;display:inline-block}
 .opt[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--acc2)}
-.opt.right{border-color:var(--acc)}
-.opt .ab{margin-left:6px;font-size:11px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
+.opt.right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);background:var(--okbg)}
+.opt .ab{margin-left:6px;font-weight:750;color:var(--ok)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.showrow{margin:10px 0 0}
 .runs{display:flex;flex-wrap:wrap;gap:8px}
 .ans{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
 .ans p{margin:0}
@@ -209,6 +211,10 @@ th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--rule);white
 th:first-child,td:first-child{text-align:left}
 #senstab td{white-space:normal;vertical-align:top}
 #senstab .tk{color:var(--ink2);font-size:13px}
+#senstab td{padding:3px 4px}#senstab td:first-child{padding-left:0}
+.cellbtn{display:block;width:100%;padding:4px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);text-align:right;line-height:1.35;cursor:pointer}
+.cellbtn[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--acc2)}
+@media (hover:hover){.cellbtn:hover{border-color:var(--ink2)}}
 .about p{margin:0 0 10px;max-width:72ch}
 footer{padding-block:12px 28px;color:var(--ink2);font-size:14px;border-top:1px solid var(--rule)}
 footer .lnk{font-size:14px}
@@ -243,7 +249,7 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 </section>
 <section id="chartBox" aria-label="Time series">
 <div class="chhead"><p class="fighead" id="chTitle"></p>
-<div class="seg mini" id="viewseg" role="group" aria-label="View"><button type="button" data-view="ts" aria-pressed="true">Two years</button><button type="button" data-view="pz" aria-pressed="false">P–Z plane</button></div></div>
+<div class="seg mini" id="viewseg" role="group" aria-label="View"><button type="button" data-view="ts" aria-pressed="true">Time series</button><button type="button" data-view="pz" aria-pressed="false">P–Z plane</button></div></div>
 <div class="fig" id="ch"><svg id="chs" role="img" aria-label="Stocks of DIN, P, Z and D over two years"></svg></div>
 <div class="fig" id="pp" hidden><svg id="pps" role="img" aria-label="Zooplankton against phytoplankton"></svg></div>
 <p id="summary" class="summary" aria-live="polite"></p>
@@ -303,7 +309,7 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 <p class="hint">Look at the same spring balance of dP/dt: which parameter changes the grazing term most directly?</p>
 <div class="guess" role="group" aria-label="Your guess"><span class="gl">Your guess:</span><button type="button" class="opt" aria-pressed="false">μ<sub>max</sub> (uptake)</button><button type="button" class="opt" aria-pressed="false">g<sub>max</sub> (grazing)</button><button type="button" class="opt" aria-pressed="false">k<sub>I</sub> (light)</button><button type="button" class="opt" aria-pressed="false">r (mineralisation)</button></div>
 <div class="runs"><button class="btn run" type="button" data-set='{"g":0.9}' data-sens="1">Run all 20</button></div>
-<div class="ans" hidden><p class="msg">g<sub>max</sub> moves the bloom most: 87 days earlier when it is 10 % lower, and no bloom at all when it is 10 % higher. Each of the others moves it by at least two weeks in one direction.</p><div class="scroll"><table id="senstab"></table></div><p>Bloom peak of P in year 2: date, days from the reference peak on 11 June, and height in mmol N m⁻³. A maximum counts as a bloom peak when P is at least 15 % lower somewhere in the month before it and in the month after it. Otherwise the cell says “no bloom” and gives the highest P of year 2. Six of the ten parameters (g<sub>max</sub>, μ<sub>max</sub>, m, k<sub>P</sub>, k<sub>DIN</sub> and p<sub>f</sub>) move the peak by more than a month. Seven of the 20 runs have no bloom: g<sub>max</sub> higher, or μ<sub>max</sub>, m, k<sub>P</sub>, p<sub>f</sub>, e or total N lower, all changes that strengthen grazing or weaken growth. P then stays below 1.7. An earlier peak is always higher and a later one lower: with k<sub>DIN</sub> 10 % higher, P peaks on 26 July at 2.6 instead of 4.3. In spring, growth beats grazing by only 0.01 to 0.02 d⁻¹, so every parameter that tips this balance moves the bloom. The chart shows g<sub>max</sub> = 0.9 d⁻¹.</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
+<div class="ans" hidden><p class="msg">g<sub>max</sub> moves the bloom most: 87 days earlier when it is 10 % lower, and no bloom at all when it is 10 % higher. Each of the others moves it by at least two weeks in one direction.</p><div class="scroll"><table id="senstab"></table></div><p>Bloom peak of P in year 2: date, days from the reference peak on 11 June, and height in mmol N m⁻³. A maximum counts as a bloom peak when P is at least 15 % lower somewhere in the month before it and in the month after it. Otherwise the cell says “no bloom” and gives the highest P of year 2. Six of the ten parameters (g<sub>max</sub>, μ<sub>max</sub>, m, k<sub>P</sub>, k<sub>DIN</sub> and p<sub>f</sub>) move the peak by more than a month. Seven of the 20 runs have no bloom: g<sub>max</sub> higher, or μ<sub>max</sub>, m, k<sub>P</sub>, p<sub>f</sub>, e or total N lower, all changes that strengthen grazing or weaken growth. P then stays below 1.7. An earlier peak is always higher and a later one lower: with k<sub>DIN</sub> 10 % higher, P peaks on 26 July at 2.6 instead of 4.3. In spring, growth beats grazing by only 0.01 to 0.02 d⁻¹, so every parameter that tips this balance moves the bloom. Tap a cell to show that run in the chart, with the reference run as faint lines. The chart starts with g<sub>max</sub> = 0.9 d⁻¹.</p><p class="stale" hidden>The settings have changed since this run.</p><button type="button" class="btn sm next">Next question</button></div>
 </article>
 <article class="card" id="q-r" data-answer="2" data-arrow="mi">
 <h3 tabindex="-1">Recycle detritus faster or slower</h3>
@@ -343,7 +349,7 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 <p class="hint">Compare the time step with the fastest time scale of the run, and ask what a conserved total can detect.</p>
 <div class="guess" role="group" aria-label="Your guess"><span class="gl">Your guess:</span><button type="button" class="opt" aria-pressed="false">yes, total N is exact</button><button type="button" class="opt" aria-pressed="false">no</button></div>
 <div class="runs"><button class="btn run" type="button" data-set='{"quad":false,"dt":1}' data-ghost='{"quad":false}'>Run with dt = 1 d</button></div>
-<div class="ans" hidden><p class="msg">With dt = 1 d total N is still exact, but the period of the cycle is wrong.</p><p>P now peaks every 61 to 70 days instead of every 81 to 85 (faint lines), and the page warns from 28 January. Total N still stays at 15.8: each step moves nitrogen between boxes without creating or losing any, whatever the time step. A conserved total cannot tell you whether the time step is short enough.</p><p class="stale" hidden>The settings have changed since this run.</p></div>
+<div class="ans" hidden><p class="msg">With dt = 1 d total N is still exact, but the period of the cycle is wrong.</p><p>P now peaks every 61 to 70 days instead of every 81 to 85 (faint lines), and the page warns from 28 January. Total N still stays at 15.8: each step moves nitrogen between boxes without creating or losing any, whatever the time step. A conserved total cannot tell you whether the time step is short enough.</p><p><b>Why 1 day is too long.</b> An explicit method such as RK4 is accurate only if the time step is shorter than the fastest time scale of the run: rate × dt &lt; 1, the box-model counterpart of the CFL condition u·dt/dx &lt; 1 of a transport model. Here the fastest box is DIN near a P peak. P holds almost all the nitrogen (about 15.5 mmol N m⁻³), DIN is nearly used up, and a little more DIN is taken up at once: the uptake rate per unit of DIN is about μ<sub>max</sub>·f<sub>I</sub>·P/k<sub>DIN</sub> = 0.5 × 0.87 × 15.5 / 3 ≈ 2.2 d⁻¹. DIN therefore reacts within 1/2.2 ≈ 0.45 d, less than half the time step of 1 d, and rate × dt ≈ 2.2. The page computes this rate at every step and warns when rate × dt first exceeds 1, on 28 January of year 1. With dt = 0.05 d, rate × dt stays below 0.12. RK4 does not blow up until rate × dt ≈ 2.8, but it loses accuracy well before, which is why the period drifts without any warning from total N.</p><p class="stale" hidden>The settings have changed since this run.</p></div>
 </article>
 </section>
 
@@ -368,8 +374,8 @@ body.present .fighead,body.present .summary,body.present .self{font-size:17px}
 
 <section id="p-about" class="panel about" role="tabpanel" aria-labelledby="t-about" hidden>
 <h2>About this model</h2>
-<p>A tracer in the sea follows ∂C/∂t = transport + SMS(C), where SMS (sources minus sinks) is the biology. This page is the SMS term alone, in one well-mixed box of water: no transport, no depth, no mixed layer, no sinking, no temperature. Light is the only forcing, PAR = 540 + 440 sin(2πt/365 − 1.4) W m⁻², highest on 22 June (PAR is photosynthetically available radiation). The course code labels light in µEinst m⁻² s⁻¹, but its comment (50 % of light is PAR) points to W m⁻². This page uses W m⁻² with the course numbers. f<sub>I</sub> depends only on I/k<sub>I</sub>, so the label changes no result.</p>
-<p>Each run starts on 1 January with P = 0.5, Z = 0.3, D = 0 and DIN = total − 0.8 mmol N m⁻³, and covers two years with fourth-order Runge–Kutta (RK4) and dt = 0.05 d. Year 1 is spin-up from this start. The summary under the chart and the monthly table use year 2.</p>
+<p>A tracer in the sea follows ∂C/∂t = transport + SMS(C), where SMS (sources minus sinks) is the biology. This page is the SMS term alone, in one well-mixed box of water: no transport, no depth, no mixed layer, no sinking, no temperature. Light is the only forcing, PAR = 540 + 440 sin(2πt/365 − 1.4) W m⁻², highest on 22 June (PAR is photosynthetically available radiation).</p>
+<p>Each run starts on 1 January with P = 0.5, Z = 0.3, D = 0 and DIN = total − 0.8 mmol N m⁻³, and covers two years with fourth-order Runge–Kutta (RK4) and dt = 0.05 d. Year 1 is considered as spin-up from this start. The summary under the chart and the monthly table use year 2.</p>
 <p>In the flowchart the fill of a box is its share of total N on the chosen day, and the width of an arrow is its rate. Tap a rate for its formula with that day’s numbers.</p>
 <p>Equations and parameters come from the NPZD exercise of the course Introduction to Marine Ecosystem Modelling (University of Liège, 2025), after Soetaert &amp; Herman (2009), A Practical Guide to Ecological Modelling, section 2.9.1.</p>
 <p>Made by Mathurin Choblet (Hereon) with Claude Code (Anthropic) for a talk on 30 November 2026. Source and tests: <a href="https://github.com/mchoblet/npzd">github.com/mchoblet/npzd</a>. For a projector, add #present to the address or press P.</p>
@@ -583,7 +589,8 @@ const NF = nf; // formulaRows can swap in a fixed format
 function nfd(x) {
   if (!isFinite(x)) return 'n/a';
   const a = Math.abs(x);
-  if (a < 0.005) return '0.00';
+  if (a === 0) return '0.00';
+  if (a < 0.005) return x > 0 ? '<0.01' : '>−0.01';
   return x.toFixed(a < 10 ? 2 : a < 100 ? 1 : 0).replace('-', '−');
 }
 // width of svg text (13 px, the flowchart font), for labels whose name must not move when the value changes
@@ -661,7 +668,7 @@ function arrow(k, a, b, flux, place) {
   const nm = name || FLOWNAME[k], val = nfd(flux);
   let label;
   if (one) { // name ends at a fixed x; the value starts after it, in a slot as wide as "0.00"
-    const nw = tw(nm), vw = tw('0.00', true), gap = 5;
+    const nw = tw(nm), vw = tw('<0.01', true), gap = 5;
     const xn = anchor === 'start' ? lx + nw : anchor === 'end' ? lx - vw - gap : lx + (nw - gap - vw) / 2;
     label = `<text x="${xn}" y="${ly}" text-anchor="end" class="an">${nm}</text><text x="${xn + gap}" y="${ly}" class="av">${val}</text>`;
   } else label = `<text x="${lx}" y="${ly}" text-anchor="${anchor}" class="an">${nm}</text><text x="${lx}" y="${ly + 15}" text-anchor="${anchor}" class="av">${val}</text>`;
@@ -779,7 +786,7 @@ function renderFormulas() {
     $('g-' + k).classList.toggle('on', k === sel);
   }
   const b = M.balances(f, p), sum = b[0] + b[1] + b[2] + b[3];
-  const sg = x => { const t = nfd(x); return t[0] === '−' ? t : '+' + t; };
+  const sg = x => { const t = nfd(x); return /^[−<>]/.test(t) ? t : '+' + t; };
   const L = p.npzd
     ? [`dDIN/dt = excretion + mineralisation − uptake = ${sg(b[0])}`, `dP/dt = uptake − grazing = ${sg(b[1])}`,
       `dZ/dt = grazing − faeces − excretion − mortality = ${sg(b[2])}`, `dD/dt = faeces + mortality − mineralisation = ${sg(b[3])}`]
@@ -941,7 +948,7 @@ function setView(v, o = {}) {
   $('ch').hidden = pz; $('pp').hidden = !pz;
   document.querySelectorAll('#viewseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === ui.view)));
   // view buttons in the question cards toggle: on their view they offer the way back
-  document.querySelectorAll('#p-q [data-view]').forEach(b => { b.dataset.lab = b.dataset.lab || b.innerHTML; b.innerHTML = pz && b.dataset.view === 'pz' ? 'Back to the two years' : b.dataset.lab; });
+  document.querySelectorAll('#p-q [data-view]').forEach(b => { b.dataset.lab = b.dataset.lab || b.innerHTML; b.innerHTML = pz && b.dataset.view === 'pz' ? 'Back to the time series' : b.dataset.lab; });
   $('chTitle').innerHTML = pz ? '<b><span class="wide">Zooplankton against phytoplankton</span><span class="narrow">Z against P</span></b>, mmol N m⁻³'
     : '<b>Nitrogen<span class="wide"> in each box</span></b>, mmol N m⁻³';
   if (cur) { if (pz) drawPhase(); else drawChart(); renderSummary(); }
@@ -1118,8 +1125,15 @@ function buildControls() {
   $('reset2').addEventListener('click', reset);
 }
 function reset() {
-  if (stateKey(state) !== stateKey(DEF)) ghost = cur;
+  stopPlay();
+  ghost = null;
   state = Object.assign({}, DEF, { day: state.day });
+  document.querySelectorAll('#p-q .card').forEach(c => {
+    showAnswer(c, false);
+    delete c.dataset.key;
+    c.querySelectorAll('.opt,.run').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    c.querySelector('.stale').hidden = true;
+  });
   syncControls(); rerun(); writeHash();
 }
 
@@ -1196,19 +1210,29 @@ $('tabs').addEventListener('keydown', e => {
 
 // ---------- question cards ----------
 function stateKey(s) { return hashOf(s, false); }
-function reveal(card) {
-  card.querySelector('.ans').hidden = false;
+// Each card gets a button after its run buttons that shows or hides the answer: running and answering are separate.
+document.querySelectorAll('#p-q .card').forEach(c => c.querySelector(':scope > .runs').insertAdjacentHTML('afterend',
+  '<p class="showrow"><button type="button" class="btn sm showans" aria-expanded="false">Show the answer</button></p>'));
+function showAnswer(card, on) {
+  card.querySelector('.ans').hidden = !on;
+  const b = card.querySelector('.showans');
+  b.textContent = on ? 'Hide the answer' : 'Show the answer'; b.setAttribute('aria-expanded', String(on));
   const right = card.querySelectorAll('.opt')[+card.dataset.answer];
-  if (right && !right.classList.contains('right')) { right.classList.add('right'); right.insertAdjacentHTML('beforeend', '<span class="ab">answer</span>'); }
+  if (!right) return;
+  right.classList.toggle('right', on);
+  const ab = right.querySelector('.ab');
+  if (on && !ab) right.insertAdjacentHTML('beforeend', '<span class="ab" aria-hidden="true">✓</span><span class="vh"> (correct)</span>');
+  if (!on && ab) { ab.remove(); right.querySelector('.vh').remove(); }
 }
 function markStale() {
   const key = stateKey(state);
   document.querySelectorAll('#p-q .card').forEach(c => {
-    if (c.querySelector('.ans').hidden || !c.dataset.key) return;
+    if (!c.dataset.key) return;
     const stale = c.dataset.key !== key;
     c.querySelector('.stale').hidden = !stale;
     if (stale) c.querySelectorAll('.run').forEach(b => b.setAttribute('aria-pressed', 'false'));
   });
+  document.querySelectorAll('#senstab .cellbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === key)));
 }
 function runCard(b) {
   const card = b.closest('.card'), gs = b.dataset.ghost;
@@ -1221,7 +1245,6 @@ function runCard(b) {
   document.querySelectorAll('.card .run').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   card.dataset.key = stateKey(state);
   if (b.dataset.sens) sensTable();
-  reveal(card);
   syncControls(); drawAll(); writeHash();
 }
 function nextCard(card) {
@@ -1240,6 +1263,10 @@ $('p-q').addEventListener('click', e => {
   }
   const r = e.target.closest('.run');
   if (r) { runCard(r); return; }
+  const sa = e.target.closest('.showans');
+  if (sa) { const c = sa.closest('.card'); showAnswer(c, c.querySelector('.ans').hidden); return; }
+  const cb = e.target.closest('.cellbtn');
+  if (cb) { sensRun(cb); return; }
   const n = e.target.closest('.next');
   if (n) { nextCard(n.closest('.card')); return; }
   const v = e.target.closest('[data-view]');
@@ -1254,16 +1281,30 @@ function sensTable() {
     for (const f of [0.9, 1.1]) {
       const p = Object.assign({}, DEF, { [k]: +(DEF[k] * f).toPrecision(6) }), R = run(p), b = bloomOf(R.P, R.s);
       const pk = b.kind === 'peak' && rb.kind === 'peak';
-      r[f] = { b, sh: pk ? b.day - rb.day : NaN, bad: R.s.blowup || R.s.cfl.day >= 0 };
+      r[f] = { b, sh: pk ? b.day - rb.day : NaN, bad: R.s.blowup || R.s.cfl.day >= 0, k, f, v: p[k], key: stateKey(p) };
     }
     r.big = Math.max(Math.abs(r[0.9].sh) || 0, Math.abs(r[1.1].sh) || 0);
     return r;
   }).sort((a, b) => b.big - a.big);
-  const cell = x => (x.b.kind === 'peak' ? `${dateOf(x.b.day)}` + (isFinite(x.sh) ? ` <span class="tk">(${x.sh > 0 ? '+' : x.sh < 0 ? '−' : '±'}${Math.abs(x.sh)} d)</span>` : '')
+  const cell = x => `<button type="button" class="cellbtn" data-k="${x.k}" data-v="${x.v}" data-key="${x.key}" aria-pressed="false">` + (x.b.kind === 'peak' ? `${dateOf(x.b.day)}` + (isFinite(x.sh) ? ` <span class="tk" style="white-space:nowrap">(${x.sh > 0 ? '+' : x.sh < 0 ? '−' : '±'}${Math.abs(x.sh)} d)</span>` : '')
     : x.b.kind === 'flat' ? 'no clear peak' : 'no bloom') +
-    `<br>${x.b.kind === 'peak' ? '' : '<span class="tk">highest</span> '}${nf(x.b.pmax)}${x.bad ? ' <span class="warn">time step too long</span>' : ''}`;
+    `<br>${x.b.kind === 'peak' ? '' : '<span class="tk">highest</span> '}${nf(x.b.pmax)}${x.bad ? ' <span class="warn">time step too long</span>' : ''}</button>`;
   $('senstab').innerHTML = '<thead><tr><th>Parameter</th><th>10 % lower</th><th>10 % higher</th></tr></thead><tbody>' +
     rows.map(r => `<tr><td>${r.c.sym} <span class="tk">${vfmt(DEF[r.c.k])}</span></td><td>${cell(r[0.9])}</td><td>${cell(r[1.1])}</td></tr>`).join('') + '</tbody>';
+}
+
+// A cell of the sensitivity table: show that run, with the reference run as faint lines.
+function sensRun(b) {
+  const card = b.closest('.card'), k = b.dataset.k, c = ALLS.find(x => x.k === k);
+  stopPlay();
+  ghost = run(Object.assign({}, DEF));
+  state = Object.assign({}, DEF, { [k]: +b.dataset.v });
+  cur = run(state);
+  state.day = 365 + cur.s.peak; $('day').value = state.day;
+  if (c && c.a) sel = c.a;
+  document.querySelectorAll('.card .run').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  card.dataset.key = stateKey(state);
+  syncControls(); drawAll(); writeHash();
 }
 
 // ---------- CSV ----------
